@@ -1,0 +1,11 @@
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Node tooling (OpenAPI linting etc., from Day 4)
+node_modules/
+
+# Local scratch
+*.tmp
+.env
