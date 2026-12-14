@@ -1,42 +1,33 @@
-<mxfile host="app.diagrams.net" modified="2026-12-13T00:00:00.000Z" agent="Diwash Shrestha" version="24.0.0" type="device">
-  <diagram id="c4-context-draft" name="C4 Level 1 System Context (Day 1 Draft)">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+<mxfile host="app.diagrams.net" modified="2026-12-14T00:00:00.000Z" agent="Diwash Shrestha" version="24.0.0" type="device">
+  <diagram id="DGM_C4_SystemContext" name="C4 Level 1 — System Context: Integration Bridge (SAP S/4HANA to FinSight)">
+    <mxGraphModel dx="1460" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1460" pageHeight="960" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="sap" value="SAP S/4HANA 2023 FPS02&#xa;Pune DC · MC01/MC02/MC03 · 7 plants" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-          <mxGeometry x="40" y="300" width="220" height="70" as="geometry"/>
-        </mxCell>
-        <mxCell id="bridge" value="Integration Bridge&#xa;API Gateway · Kafka · Transformation&#xa;Scheduler · Reconciliation · Monitoring&#xa;AWS Mumbai" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
-          <mxGeometry x="420" y="290" width="260" height="90" as="geometry"/>
-        </mxCell>
-        <mxCell id="finsight" value="Zetheta FinSight 4.2&#xa;Financial analytics platform&#xa;AWS Mumbai" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
-          <mxGeometry x="840" y="300" width="220" height="70" as="geometry"/>
-        </mxCell>
-        <mxCell id="cfo" value="CFO / Finance users" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="840" y="120" width="220" height="50" as="geometry"/>
-        </mxCell>
-        <mxCell id="ad" value="Azure Active Directory" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="420" y="120" width="260" height="50" as="geometry"/>
-        </mxCell>
-        <mxCell id="nagios" value="Nagios + Grafana (existing monitoring)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
-          <mxGeometry x="420" y="500" width="260" height="50" as="geometry"/>
-        </mxCell>
-        <mxCell id="e1" value="ODP delta / CDS / OData / IDoc&#xa;SRC-001..012" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="sap" target="bridge">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="e2" value="REST API · OAuth 2.0 · idempotent&#xa;DST-001..012" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="bridge" target="finsight">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="finsight" target="cfo">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="e4" value="SSO" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="ad" target="bridge">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="e5" value="metrics / alerts" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="bridge" target="nagios">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
+        <mxCell id="title" value="C4 Level 1 — System Context: Integration Bridge (SAP S/4HANA to FinSight)" style="text;html=1;fontSize=18;fontStyle=1;align=center;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="1380" height="30" as="geometry"/></mxCell>
+        <mxCell id="cfo" value="CFO / Finance Users&#xa;Ananya Krishnan · KPIs, plant P&amp;L,&#xa;receivables ageing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="100" width="260" height="78" as="geometry"/></mxCell>
+        <mxCell id="ops" value="Operations Director&#xa;Fatima Al-Hassan · cost variance,&#xa;production dashboards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1"><mxGeometry x="400" y="100" width="260" height="78" as="geometry"/></mxCell>
+        <mxCell id="audit" value="Internal Audit&#xa;Dr. Sanjay Kulkarni · lineage,&#xa;reconciliation sign-off" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1"><mxGeometry x="740" y="100" width="260" height="78" as="geometry"/></mxCell>
+        <mxCell id="it" value="Client IT / SAP Basis&#xa;Rajesh Venkataraman, Priya Deshmukh&#xa;stability, RFC limits, SLAs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1080" y="100" width="300" height="78" as="geometry"/></mxCell>
+        <mxCell id="meridian" value="Meridian Manufacturing Ltd. — Pune DC (on-premises)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#888888;verticalAlign=top;align=left;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="60" y="250" width="600" height="500" as="geometry"/></mxCell>
+        <mxCell id="sap" value="SAP S/4HANA 2023 FPS02&#xa;MC01 / MC02 / MC03 · 7 plants&#xa;~2.1M transactions/month&#xa;batch delay today: 24 hours" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1"><mxGeometry x="100" y="330" width="250" height="110" as="geometry"/></mxCell>
+        <mxCell id="ad" value="Azure Active Directory&#xa;~3,200 accounts · SSO / OIDC" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1"><mxGeometry x="380" y="330" width="240" height="90" as="geometry"/></mxCell>
+        <mxCell id="nagios" value="Nagios + Grafana&#xa;existing monitoring (retained)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1"><mxGeometry x="380" y="500" width="250" height="85" as="geometry"/></mxCell>
+        <mxCell id="dw" value="Snowflake Data Warehouse&#xa;~15 TB historical · out of scope" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1"><mxGeometry x="100" y="500" width="240" height="85" as="geometry"/></mxCell>
+        <mxCell id="oos" value="Salesforce CRM · Siemens Opcenter MES&#xa;context only — out of scope this phase" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1"><mxGeometry x="100" y="625" width="520" height="70" as="geometry"/></mxCell>
+        <mxCell id="bridge" value="Integration Bridge&#xa;API Gateway · Kafka · Transformation Engine&#xa;Scheduler · Reconciliation Service&#xa;Monitoring Stack&#xa;AWS Mumbai — India only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1"><mxGeometry x="740" y="360" width="320" height="150" as="geometry"/></mxCell>
+        <mxCell id="finsight" value="Zetheta FinSight 4.2&#xa;financial analytics platform&#xa;AWS Mumbai" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1140" y="360" width="280" height="130" as="geometry"/></mxCell>
+        <mxCell id="note" value="Key constraints&#xa;ODP delta max 1 / 30 min / provider · max 50 concurrent RFC&#xa;no heavy extraction 01:00-04:30 IST (RGGBS000) · MPLS 450 Mbps,&#xa;integration &lt;=25% in business hours · data residency: India only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1"><mxGeometry x="740" y="600" width="680" height="95" as="geometry"/></mxCell>
+        <mxCell id="e0" value="ODP delta / CDS / OData / IDoc&#xa;12 domains SRC-001..012" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="sap" target="bridge"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e1" value="REST API · OAuth 2.0&#xa;idempotent loads DST-001..012" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="bridge" target="finsight"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" value="SSO (human access)" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="ad" target="bridge"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" value="SSO" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="ad" target="finsight"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" value="metrics, alerts,&#xa;audit wire-tap" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="bridge" target="nagios"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" value="dashboards" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="finsight" target="cfo"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" value="dashboards" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="finsight" target="ops"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" value="reconciliation&#xa;reports" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="bridge" target="audit"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" value="operates" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;dashed=1;" edge="1" parent="1" source="it" target="sap"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" value="operates" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;dashed=1;" edge="1" parent="1" source="it" target="bridge"><mxGeometry relative="1" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

@@ -1,8 +1,10 @@
-# C4 Level 1 — System Context (Day 1 Draft)
+# C4 Level 1 — System Context (Final, Day 2)
 
-Draft begun Day 1, Dec 13, 2026. Finalised Day 2 with Draw.io XML + PNG export
-(`DGM_C4_SystemContext.drawio` / `.png`). This Mermaid version is the
-version-controlled draft.
+Begun Day 1, Dec 13, 2026; completed Day 2, Dec 14, 2026. Canonical diagram:
+`DGM_C4_SystemContext.drawio` + `.png` (rendered from the same data by
+`generate_diagrams.py`). This Mermaid version is kept in sync as the
+version-controlled text view. Container detail: `DGM_C4_Container.*`;
+component detail: `DGM_C4_Component_*.*`.
 
 ```mermaid
 flowchart LR
