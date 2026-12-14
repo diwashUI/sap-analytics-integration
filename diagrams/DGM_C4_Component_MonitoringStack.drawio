@@ -1,0 +1,26 @@
+<mxfile host="app.diagrams.net" modified="2026-12-14T00:00:00.000Z" agent="Diwash Shrestha" version="24.0.0" type="device">
+  <diagram id="DGM_C4_Component_MonitoringStack" name="C4 Level 3 — Components: Monitoring Stack">
+    <mxGraphModel dx="1280" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="C4 Level 3 — Components: Monitoring Stack" style="text;html=1;fontSize=18;fontStyle=1;align=center;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="1200" height="30" as="geometry"/></mxCell>
+        <mxCell id="all" value="All Bridge Containers&#xa;metrics, structured logs,&#xa;correlation_id traces" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="330" width="210" height="110" as="geometry"/></mxCell>
+        <mxCell id="pager" value="PagerDuty&#xa;P1-P4 escalation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1030" y="200" width="210" height="90" as="geometry"/></mxCell>
+        <mxCell id="nagios" value="Nagios + Grafana&#xa;existing Meridian monitoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1030" y="430" width="210" height="90" as="geometry"/></mxCell>
+        <mxCell id="bnd" value="Monitoring Stack container" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#888888;verticalAlign=top;align=left;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="310" y="150" width="660" height="530" as="geometry"/></mxCell>
+        <mxCell id="prom" value="Prometheus&#xa;scrape: throughput, lag, RFC use&#xa;freshness, error rates" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9e8f5;strokeColor=#5b7fa6;fontSize=12;" vertex="1" parent="1"><mxGeometry x="350" y="230" width="270" height="100" as="geometry"/></mxCell>
+        <mxCell id="graf" value="Grafana&#xa;12 panels MON-001..012 (D6)&#xa;&gt;2h stale yellow, &gt;4h red" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9e8f5;strokeColor=#5b7fa6;fontSize=12;" vertex="1" parent="1"><mxGeometry x="660" y="230" width="270" height="100" as="geometry"/></mxCell>
+        <mxCell id="elk" value="ELK Log Pipeline&#xa;JSON logs, 12 mandatory fields&#xa;search by correlation_id" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9e8f5;strokeColor=#5b7fa6;fontSize=12;" vertex="1" parent="1"><mxGeometry x="350" y="420" width="270" height="100" as="geometry"/></mxCell>
+        <mxCell id="alert" value="Alertmanager&#xa;15+ rules P1-P4 (D6)&#xa;dedupe, silence in maint. windows" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9e8f5;strokeColor=#5b7fa6;fontSize=12;" vertex="1" parent="1"><mxGeometry x="660" y="420" width="270" height="100" as="geometry"/></mxCell>
+        <mxCell id="synth" value="Freshness / Synthetic Checks&#xa;end-to-end probe record; data-age SLO vs 4-hour promise" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9e8f5;strokeColor=#5b7fa6;fontSize=12;" vertex="1" parent="1"><mxGeometry x="350" y="570" width="580" height="70" as="geometry"/></mxCell>
+        <mxCell id="e0" value="scrape" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="all" target="prom"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e1" value="ship logs" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="all" target="elk"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="prom" target="graf"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" value="firing alerts" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="prom" target="alert"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" value="page / notify" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="alert" target="pager"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" value="federate / link" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;dashed=1;" edge="1" parent="1" source="graf" target="nagios"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

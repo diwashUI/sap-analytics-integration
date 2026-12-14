@@ -1,0 +1,28 @@
+<mxfile host="app.diagrams.net" modified="2026-12-14T00:00:00.000Z" agent="Diwash Shrestha" version="24.0.0" type="device">
+  <diagram id="DGM_C4_Component_Kafka" name="C4 Level 3 — Components: Kafka Event Backbone (Amazon MSK)">
+    <mxGraphModel dx="1280" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="C4 Level 3 — Components: Kafka Event Backbone (Amazon MSK)" style="text;html=1;fontSize=18;fontStyle=1;align=center;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="1200" height="30" as="geometry"/></mxCell>
+        <mxCell id="sched" value="Scheduler&#xa;raw event producer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="200" width="210" height="85" as="geometry"/></mxCell>
+        <mxCell id="apigw" value="API Gateway&#xa;webhook producer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="430" width="210" height="85" as="geometry"/></mxCell>
+        <mxCell id="trans" value="Transformation Engine&#xa;consumer group per domain" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1030" y="200" width="210" height="85" as="geometry"/></mxCell>
+        <mxCell id="recon" value="Reconciliation Service&#xa;audit / totals consumer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1030" y="430" width="210" height="85" as="geometry"/></mxCell>
+        <mxCell id="bnd" value="Kafka container (MSK, 3 brokers, TLS)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#888888;verticalAlign=top;align=left;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="310" y="150" width="660" height="530" as="geometry"/></mxCell>
+        <mxCell id="topics" value="Domain Topics&#xa;meridian.sap.&lt;domain&gt;.raw.v1&#xa;partition: company code + doc no." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9e8f5;strokeColor=#5b7fa6;fontSize=12;" vertex="1" parent="1"><mxGeometry x="350" y="230" width="270" height="110" as="geometry"/></mxCell>
+        <mxCell id="schema" value="Schema Registry&#xa;JSON Schema per topic&#xa;backward-compatible evolution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9e8f5;strokeColor=#5b7fa6;fontSize=12;" vertex="1" parent="1"><mxGeometry x="660" y="230" width="270" height="110" as="geometry"/></mxCell>
+        <mxCell id="dlq" value="Dead Letter Topics&#xa;meridian.sap.&lt;domain&gt;.dlq.v1&#xa;inspect / replay (Day 8 design)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9e8f5;strokeColor=#5b7fa6;fontSize=12;" vertex="1" parent="1"><mxGeometry x="350" y="430" width="270" height="110" as="geometry"/></mxCell>
+        <mxCell id="ret" value="Retention &amp; Compaction&#xa;raw 7 days · DLQ 30 days&#xa;claim-check for large payloads" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9e8f5;strokeColor=#5b7fa6;fontSize=12;" vertex="1" parent="1"><mxGeometry x="660" y="430" width="270" height="110" as="geometry"/></mxCell>
+        <mxCell id="lag" value="Consumer Lag Exporter&#xa;lag, throughput, DLQ depth to Prometheus" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9e8f5;strokeColor=#5b7fa6;fontSize=12;" vertex="1" parent="1"><mxGeometry x="350" y="580" width="580" height="70" as="geometry"/></mxCell>
+        <mxCell id="e0" value="publish raw" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="sched" target="topics"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e1" value="publish webhook" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="apigw" target="topics"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" value="consume" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="topics" target="trans"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" value="wire-tap copy" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="topics" target="recon"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" value="validates produce" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;dashed=1;" edge="1" parent="1" source="schema" target="topics"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" value="poison / failed records" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;" edge="1" parent="1" source="trans" target="dlq"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" value="lag alerts" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;dashed=1;" edge="1" parent="1" source="lag" target="recon"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
