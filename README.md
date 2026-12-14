@@ -73,8 +73,10 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 1 (Dec 13, 2026): discovery, repository setup, requirements analysis.
-See [CHANGELOG.md](CHANGELOG.md) for daily progress.
+Day 2 of 15 (Dec 14, 2026): integration architecture design complete — C4
+Levels 1-3, network and deployment architecture, tech stack justification,
+interface contracts, NFR draft. D1 compiles on Day 3. See
+[CHANGELOG.md](CHANGELOG.md) for daily progress.
 
 ## Sources and templates
 
