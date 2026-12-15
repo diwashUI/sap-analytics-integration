@@ -43,3 +43,23 @@ Daily progress log for Project 1B. One entry per project day (Dec 13–27, 2026)
 - All 10 diagrams are generated from one box/edge data set
   (`diagrams/generate_diagrams.py`) so Draw.io XML and PNG exports match;
   XML validated by parsing, PNGs checked visually for legibility.
+
+## Day 3 — Dec 15, 2026: Data Flow & Sequence Diagrams, D1 Complete Draft
+
+- Drew 4 data flow diagrams (Draw.io XML + PNG via the shared generator):
+  near-real-time ODP delta (30-minute cadence), batch extraction (daily
+  domains, catch-up, initial load, 01:00-04:30 IST blackout), error /
+  retry / circuit breaker / DLQ, and reconciliation / audit lineage.
+- Wrote 3 Mermaid sequence diagrams: happy-path sync, error + retry +
+  DLQ with approved replay, and reconciliation mismatch traced through
+  lineage to sign-off.
+- Compiled `docs/D1_Integration_Architecture_v1.md`, the first complete
+  D1 draft: problem, scope, constraints C1-C8, principles, C4 L1-L3,
+  data and sequence flows, network/deployment, stack justification,
+  21 NFRs, risk summary, assumptions and open questions.
+- Added the risk register (`docs/RISK_Risk_Register_v1.md`): 15 scored
+  risks with mitigation, contingency, owner and residual score; top
+  three flagged for the CFO summary on Day 13.
+- Verified: all 14 Draw.io XML files parse as well-formed XML, PNGs
+  rendered and checked visually, Mermaid blocks structurally validated
+  (participants, alt/loop/end balance), D1 image links resolve.

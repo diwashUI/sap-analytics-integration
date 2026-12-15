@@ -73,9 +73,10 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 2 of 15 (Dec 14, 2026): integration architecture design complete — C4
-Levels 1-3, network and deployment architecture, tech stack justification,
-interface contracts, NFR draft. D1 compiles on Day 3. See
+Day 3 of 15 (Dec 15, 2026): D1 Integration Architecture first complete
+draft compiled (`docs/D1_Integration_Architecture_v1.md`) with 4 data
+flow diagrams, 3 Mermaid sequence diagrams and a 15-risk register.
+Next: D2 API specification, source endpoints (Day 4). See
 [CHANGELOG.md](CHANGELOG.md) for daily progress.
 
 ## Sources and templates
