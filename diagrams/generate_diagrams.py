@@ -27,6 +27,7 @@ CORE = ("#d5e8d4", "#82b366")     # Integration Bridge containers
 FIN = ("#ffe6cc", "#d79b00")      # FinSight side
 BUS = ("#e1d5e7", "#9673a6")      # Kafka / event backbone
 COMP = ("#d9e8f5", "#5b7fa6")     # components inside a container
+ERR = ("#f8cecc", "#b85450")      # error / DLQ / exception paths
 BND = (None, "#888888")           # boundary / zone
 
 
@@ -378,6 +379,169 @@ DIAGRAMS["DGM_Deployment_Architecture"] = dict(
         E("rdsa", "rdsb", "sync replication", "e", "w", dashed=True, dy=-30),
         E("svca", "s3", "payloads", "s", "n", dx=-160),
         E("svcb", "obs", "metrics / logs", "s", "n", dashed=True, dx=80),
+    ])
+
+
+# ------------------------------------------------------- data flow diagrams
+# Day 3: four DFDs. Same box/edge data set renders Draw.io XML + PNG.
+DIAGRAMS["DGM_DFD_RealtimeODPDelta"] = dict(
+    title="Data Flow 1 — Near-Real-Time ODP Delta Sync (30-Minute Cadence)",
+    w=1560, h=980,
+    boxes=[
+        B("sap", 40, 360, 250, 130, "SAP S/4HANA (Pune DC)",
+          "ACDOCA / BSIK / BSID / EKKO / VBAK\nMC01 · MC02 · MC03 · 7 plants", SAP),
+        B("odp", 40, 140, 250, 95, "ODP Providers / CDS Views",
+          "delta queue per provider\nmax 1 extraction / 30 min", SAP),
+        B("masters", 40, 620, 250, 95, "Master Data + Hierarchies",
+          "LFA1 / KNA1 / CSKS / CEPC\nSETNODE / SETLEAF · TCURR", SAP),
+        B("sched", 390, 360, 270, 130, "Scheduler + SAP Connector",
+          "polling consumer · calendar guard\nno heavy extraction 01:00-04:30 IST\ngovernor: max 50 RFC, MPLS <=25%", CORE),
+        B("kafka", 760, 360, 260, 130, "Kafka Raw Topics",
+          "meridian.sap.<domain>.raw.v1\nkey: company code + doc no.\ncorrelation_id in header", BUS),
+        B("transform", 1120, 360, 280, 130, "Transformation Engine",
+          "validate · map (D3) · enrich\ncurrency / fiscal period rules\nGST CGST/SGST/IGST preserved", CORE),
+        B("fin", 1120, 140, 280, 95, "FinSight 4.2 (AWS Mumbai)",
+          "DST-001..012 REST load\nOAuth 2.0 · Idempotency-Key", FIN),
+        B("store", 760, 620, 260, 95, "PostgreSQL + S3 (Mumbai)",
+          "delta checkpoints · lineage\nclaim-check payloads", EXT),
+        B("ack", 1120, 620, 280, 95, "Webhook Ack / Rejection",
+          "via API Gateway, signature-checked\nload outcome per record", FIN),
+        B("mon", 390, 620, 270, 95, "Monitoring Wire-Tap",
+          "data age vs 4-hour promise\n>2h yellow · >4h red (D6)", CORE),
+        B("note", 390, 140, 630, 95, "Cadence and freshness",
+          "GL/AP/AR/PO/SO delta every 30 min; cost/profit centre, material\n"
+          "ledger, inventory hourly (Day 1 domain plan). Worst-case freshness\n"
+          "promise 4 hours; typical cycle = 30 min poll + pipeline minutes.", EXT),
+    ],
+    edges=[
+        E("sap", "odp", "postings feed\ndelta queue", "n", "s", dx=-60),
+        E("odp", "sched", "delta package\nSRC-001..012", "e", "n", dy=-30),
+        E("masters", "sched", "masters first,\nthen transactions", "e", "s", dy=30),
+        E("sched", "kafka", "publish raw events\n(one per SAP document)", "e", "w", dy=-48),
+        E("kafka", "transform", "consume per domain\n(bulkhead isolation)", "e", "w", dy=-48),
+        E("transform", "fin", "idempotent load", "n", "s"),
+        E("fin", "ack", "async outcome", "e", "e", dx=55),
+        E("ack", "store", "lineage: SAP doc no.\nto FinSight record id", "w", "e", dy=42),
+        E("sched", "store", "checkpoint after\nbroker ack only", "s", "w", dx=40, dy=-60),
+        E("kafka", "mon", "lag + throughput", "s", "e", dashed=True, dx=60, dy=-25),
+        E("transform", "store", "idempotency keys", "s", "e", dashed=True, dx=-90, dy=10),
+    ])
+
+DIAGRAMS["DGM_DFD_BatchExtraction"] = dict(
+    title="Data Flow 2 — Batch Extraction (Daily Domains, Catch-Up, Initial Load)",
+    w=1560, h=980,
+    boxes=[
+        B("batch", 40, 130, 290, 100, "SAP Nightly Batch RGGBS000",
+          "01:00-04:30 IST every night\nheavy extraction blackout", ERR),
+        B("sap", 40, 360, 290, 130, "SAP S/4HANA (Pune DC)",
+          "daily domains: fixed assets ANLA,\nbudget/actual COSP/COSS,\nhierarchies, TCURR, bank FEBKO/FEBEP", SAP),
+        B("maint", 40, 620, 290, 95, "Maintenance Windows",
+          "SAP 2nd/4th Sat 22:00-06:00 IST\nFinSight 1st Sun 02:00-06:00 IST", EXT),
+        B("sched", 430, 360, 280, 130, "Scheduler Batch Jobs",
+          "post-04:30 daily window\ncalendar guard + catch-up plan\nno burst past 50 RFC / MPLS 25%", CORE),
+        B("stage", 810, 360, 260, 130, "Staging + Claim Check",
+          "S3 Mumbai payload store\nKafka reference events\nchecksum + record count", BUS),
+        B("transform", 1170, 360, 280, 130, "Transformation Engine",
+          "full-file validation before load\ncontrol totals computed\nGST breakdown preserved", CORE),
+        B("fin", 1170, 130, 280, 95, "FinSight 4.2 (AWS Mumbai)",
+          "DST loads, idempotent\nre-runs never duplicate", FIN),
+        B("recon", 810, 620, 260, 95, "Reconciliation Service",
+          "batch control totals\nSAP vs FinSight (D5)", CORE),
+        B("store", 430, 620, 280, 95, "PostgreSQL (Mumbai)",
+          "batch checkpoints, run ledger\nresume point per domain", EXT),
+        B("note", 430, 130, 640, 95, "When batch flow is used",
+          "Daily/low-volume domains, bank statement sweep, hierarchy and\n"
+          "exchange-rate refresh, initial historical load, and catch-up after\n"
+          "maintenance or outage. Bulk transfer shaped off-hours, never in\n"
+          "the 01:00-04:30 window.", EXT),
+    ],
+    edges=[
+        E("batch", "sched", "blackout: jobs\nheld, not failed", "e", "n", dy=-35),
+        E("sap", "sched", "batch extract\nSRC-009/010/011 + refs", "e", "w", dy=-52),
+        E("maint", "sched", "pause + buffer,\nauto catch-up", "e", "s", dy=30),
+        E("sched", "stage", "staged payload\n+ manifest", "e", "w", dy=-52),
+        E("stage", "transform", "reference event", "e", "w", dy=-52),
+        E("transform", "fin", "load after\nvalidation", "n", "s"),
+        E("transform", "recon", "batch totals", "s", "e", dy=40),
+        E("sched", "store", "run ledger +\nresume point", "s", "n"),
+        E("recon", "store", "batch result\n+ breaks", "w", "e", dashed=True, dy=-42),
+    ])
+
+DIAGRAMS["DGM_DFD_ErrorRetry"] = dict(
+    title="Data Flow 3 — Error Handling, Retry and Dead Letter Flow",
+    w=1560, h=980,
+    boxes=[
+        B("src", 40, 140, 280, 100, "Extraction Errors",
+          "SAP timeout, RFC limit,\nODP provider unavailable", ERR),
+        B("val", 40, 360, 280, 110, "Validation / Mapping Errors",
+          "schema, mandatory field,\nGST or currency rule break", ERR),
+        B("load", 40, 620, 280, 110, "FinSight Load Errors",
+          "429 / 500 / 503 / 504 transient\n409 duplicate · 422 business rule", ERR),
+        B("classify", 420, 360, 270, 130, "Error Classifier",
+          "TRANSIENT · PERMANENT\nDATA QUALITY · SYSTEM\nERR-* registry (D4, Day 8)", CORE),
+        B("retry", 790, 140, 280, 110, "Retry Scheduler",
+          "wait = min(cap, random(base,\nbase x 2^attempt)) jitter\nretry budget, never 01:00-04:30", CORE),
+        B("breaker", 790, 360, 280, 110, "Circuit Breaker",
+          "Closed / Open / Half-Open\nper dependency + domain\nprotects SAP dialog users", CORE),
+        B("dlq", 790, 620, 280, 110, "Dead Letter Topics",
+          "meridian.sap.<domain>.dlq.v1\n30-day retention, reason +\noriginal payload reference", ERR),
+        B("ops", 1170, 360, 280, 130, "Exception Queue + Alerts",
+          "operator inspection (D5/D6)\nP1-P4 via Alertmanager\nto PagerDuty, no payloads", EXT),
+        B("replay", 1170, 620, 280, 110, "Approved Replay",
+          "human approval, original\ncorrelation_id retained\nidempotent re-load", CORE),
+        B("fin", 1170, 140, 280, 95, "FinSight 4.2",
+          "409 = already loaded:\ntreat as success, no duplicate", FIN),
+    ],
+    edges=[
+        E("src", "classify", "", "e", "n", dy=-40),
+        E("val", "classify", "", "e", "w"),
+        E("load", "classify", "", "e", "s", dy=40),
+        E("classify", "retry", "transient:\nschedule retry", "n", "w", dy=-40),
+        E("classify", "breaker", "failure rate\ntrips breaker", "e", "w"),
+        E("classify", "dlq", "permanent / data quality:\nno blind retry", "s", "w", dy=45),
+        E("retry", "fin", "retry load /\nre-extract", "e", "w"),
+        E("breaker", "ops", "open breaker\npages on-call", "e", "w"),
+        E("dlq", "ops", "inspect with\nlineage links", "e", "s", dx=-75, dy=15),
+        E("ops", "replay", "approve fix\n+ replay", "s", "n"),
+        E("replay", "dlq", "requeue to\nraw topic", "w", "e", dashed=True, dy=42),
+    ])
+
+DIAGRAMS["DGM_DFD_ReconciliationAudit"] = dict(
+    title="Data Flow 4 — Reconciliation and Audit Lineage Flow",
+    w=1560, h=980,
+    boxes=[
+        B("sap", 40, 140, 280, 100, "SAP Control Totals",
+          "counts, amount sums, hash totals\nper company code / period / domain", SAP),
+        B("fin", 40, 360, 280, 100, "FinSight Loaded Totals",
+          "same dimensions as SAP side\nDST-001..012 read-back", FIN),
+        B("lineage", 40, 620, 280, 110, "Audit Lineage Store",
+          "PostgreSQL Mumbai: SAP doc no.\nto FinSight record id,\ncorrelation_id every hop", EXT),
+        B("collect", 420, 250, 270, 130, "Control Total Collector",
+          "batch / daily / monthly runs\nscheduled outside 01:00-04:30\nlightweight reads, RFC-capped", CORE),
+        B("compare", 790, 250, 280, 130, "Comparator (D5)",
+          "Completeness · Accuracy\nTimeliness · Consistency\ntolerances per dimension", CORE),
+        B("dq", 790, 520, 280, 110, "Data Quality Rules",
+          "25+ rules: null, format, range,\nreferential, cross-field, business\nGST totals must agree", CORE),
+        B("exc", 1170, 250, 280, 120, "Exception Queue",
+          "breaks with lineage links\nclassified, owned, aged\nexception-based human review", ERR),
+        B("report", 1170, 520, 280, 110, "Reconciliation Reports",
+          "batch / daily / monthly\nAppendix D format\nInternal Audit sign-off", EXT),
+        B("audit", 1170, 760, 280, 90, "Internal Audit",
+          "Dr. Sanjay Kulkarni\nsampling by correlation_id", EXT),
+        B("replay", 420, 620, 270, 95, "Approved Replay",
+          "missing / corrected records\nrequeued via DLQ path", CORE),
+    ],
+    edges=[
+        E("sap", "collect", "", "e", "n", dy=-30),
+        E("fin", "collect", "", "e", "w"),
+        E("collect", "compare", "paired totals", "e", "w", dy=-38),
+        E("compare", "exc", "breaks beyond\ntolerance", "e", "w", dy=-38),
+        E("dq", "compare", "rule results", "n", "s", dashed=True),
+        E("lineage", "exc", "trace each break\nto SAP document", "e", "s", dx=-190, dy=-45),
+        E("compare", "report", "clean dimensions\n+ break summary", "e", "n", dy=45),
+        E("report", "audit", "signed reports", "s", "n"),
+        E("exc", "replay", "approved\ncorrection", "s", "e", dx=-270, dy=125),
+        E("lineage", "report", "lineage evidence\npack", "e", "s", dashed=True, dx=260, dy=48),
     ])
 
 
