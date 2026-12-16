@@ -683,7 +683,217 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
         '504': { $ref: '#/components/responses/GatewayTimeout' }
-  # __NEXT_PATHS__
+  /v1/source/bank-statement-lines:
+    get:
+      tags: [Bank Statements]
+      operationId: getBankStatementLines
+      summary: SRC-010 Bank statement lines (IDoc/file-triggered, FEBKO/FEBEP)
+      description: |
+        Extraction: statements arrive by IDoc or bank file and load into
+        FEBKO/FEBEP; this endpoint reads loaded lines on arrival plus a daily
+        sweep for late files. RFC bulkhead: 2 of 50. Whether the bank feed is
+        MT940 file or IDoc FINSTA is not stated in the brief, so the contract
+        is mechanism-agnostic (open question). Appendix A FEBEP/FEBKO field
+        names look garbled; standard SAP naming used, verify before build.
+      security:
+        - azureAdClientCredentials: [sap.extract.bank-statements]
+      parameters:
+        - $ref: '#/components/parameters/CompanyCode'
+        - $ref: '#/components/parameters/ExtractionMode'
+        - $ref: '#/components/parameters/DeltaToken'
+        - $ref: '#/components/parameters/DateFrom'
+        - $ref: '#/components/parameters/DateTo'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: house_bank
+          in: query
+          description: Filter by house bank (FEBKO-HBKID).
+          schema: { type: string, maxLength: 5 }
+        - name: account_id
+          in: query
+          description: Filter by house bank account (FEBKO-HKTID).
+          schema: { type: string, maxLength: 5 }
+      responses:
+        '200':
+          description: Page of bank statement lines for one extraction run.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BankStatementPage' }
+              example:
+                data:
+                  - companyCode: MC01
+                    statementId: '20261215-0042'
+                    houseBank: HDFC1
+                    accountId: CURR1
+                    statementDate: '2026-12-15'
+                    lineItem: '0007'
+                    valueDate: '2026-12-15'
+                    postingDate: '2026-12-15'
+                    amount: '918000.00'
+                    currency: INR
+                    businessTransactionCode: '051'
+                    reference: NEFT-KAVERI-8841
+                    payeePayerName: Kaveri Auto Systems
+                    clearingDocument: '1400007781'
+                pagination: { next_cursor: null, has_more: false, page_size: 500 }
+                extraction:
+                  run_id: run-2026-12-16-0600-bank
+                  extracted_at: '2026-12-16T06:05:38+05:30'
+                  mode: delta
+                  next_delta_token: dt-bank-20261216-0600
+                  watermark: '2026-12-15T23:59:59+05:30'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/source/budget-actuals:
+    get:
+      tags: [Budget Actual]
+      operationId: getBudgetActuals
+      summary: SRC-011 Budget versus actual by cost centre (ODP delta, COSP/COSS)
+      description: |
+        Extraction: ODP delta on COSP/COSS plan and actual versions, joined by
+        the connector into one record per cost centre, cost element and period
+        so FinSight never pairs versions itself. Cadence: daily, plus on
+        budget change. RFC bulkhead: 2 of 50. Variance is derived downstream
+        (D3), not stored at source.
+      security:
+        - azureAdClientCredentials: [sap.extract.budget-actual]
+      parameters:
+        - $ref: '#/components/parameters/CompanyCode'
+        - $ref: '#/components/parameters/ExtractionMode'
+        - $ref: '#/components/parameters/DeltaToken'
+        - $ref: '#/components/parameters/DateFrom'
+        - $ref: '#/components/parameters/DateTo'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: cost_centre
+          in: query
+          description: Filter by cost centre (KOSTL).
+          schema: { type: string, maxLength: 10 }
+        - name: fiscal_period
+          in: query
+          description: Fiscal period YYYY-PPP, e.g. 2026-009.
+          schema: { type: string, pattern: '^\d{4}-\d{3}$' }
+      responses:
+        '200':
+          description: Page of budget/actual period lines for one extraction run.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BudgetActualPage' }
+              example:
+                data:
+                  - controllingArea: MC00
+                    companyCode: MC01
+                    costCentre: CC-PL01-100
+                    costElement: '610100'
+                    fiscalYear: '2026'
+                    fiscalPeriod: '009'
+                    planVersion: '001'
+                    budgetAmount: '1750000.00'
+                    actualAmount: '1845000.00'
+                    committedAmount: '96000.00'
+                    currency: INR
+                pagination: { next_cursor: null, has_more: false, page_size: 500 }
+                extraction:
+                  run_id: run-2026-12-16-0600-bva
+                  extracted_at: '2026-12-16T06:06:12+05:30'
+                  mode: delta
+                  next_delta_token: dt-bva-20261216-0600
+                  watermark: '2026-12-16T04:45:00+05:30'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/source/inventory-positions:
+    get:
+      tags: [Inventory]
+      operationId: getInventoryPositions
+      summary: SRC-012 Inventory positions by plant and storage location (ODP delta, MBEW/MARD)
+      description: |
+        Extraction: ODP delta on MARD storage-location stock joined to MBEW
+        valuation. Cadence: hourly. RFC bulkhead: 4 of 50. Quantities split
+        into unrestricted, quality-inspection and blocked so analytics never
+        treats blocked stock as available.
+      security:
+        - azureAdClientCredentials: [sap.extract.inventory]
+      parameters:
+        - $ref: '#/components/parameters/CompanyCode'
+        - $ref: '#/components/parameters/ExtractionMode'
+        - $ref: '#/components/parameters/DeltaToken'
+        - $ref: '#/components/parameters/DateFrom'
+        - $ref: '#/components/parameters/DateTo'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: plant
+          in: query
+          description: Filter by plant (MARD-WERKS), PL01 to PL07.
+          schema: { type: string, enum: [PL01, PL02, PL03, PL04, PL05, PL06, PL07] }
+        - name: material
+          in: query
+          description: Filter by material number (MATNR).
+          schema: { type: string, maxLength: 40 }
+      responses:
+        '200':
+          description: Page of inventory positions for one extraction run.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InventoryPage' }
+              example:
+                data:
+                  - companyCode: MC01
+                    plant: PL01
+                    storageLocation: RM01
+                    material: RM-STEEL-4140
+                    batch: null
+                    unrestrictedQuantity: '39850.000'
+                    qualityInspectionQuantity: '4200.000'
+                    blockedQuantity: '1160.000'
+                    stockUnit: KG
+                    stockValue: '27973687.50'
+                    currency: INR
+                    lastMovementDate: '2026-12-15'
+                pagination: { next_cursor: null, has_more: false, page_size: 500 }
+                extraction:
+                  run_id: run-2026-12-16-0600-inv
+                  extracted_at: '2026-12-16T06:06:47+05:30'
+                  mode: delta
+                  next_delta_token: dt-inv-20261216-0600
+                  watermark: '2026-12-16T05:56:31+05:30'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
 components:
   securitySchemes:
     azureAdClientCredentials:
@@ -891,9 +1101,13 @@ components:
         documentDate: { type: string, format: date, description: BLDAT }
         glAccount: { type: string, description: RACCT }
         debitCreditIndicator: { type: string, enum: [S, H], description: 'SHKZG: S debit, H credit' }
-        amountLocalCurrency: { $ref: '#/components/schemas/DecimalAmount', description: HSL, signed }
+        amountLocalCurrency:
+          description: HSL, signed decimal string
+          allOf: [{ $ref: '#/components/schemas/DecimalAmount' }]
         localCurrency: { type: string, pattern: '^[A-Z]{3}$', description: RHCUR, ISO 4217 }
-        amountTransactionCurrency: { $ref: '#/components/schemas/DecimalAmount', description: TSL, signed }
+        amountTransactionCurrency:
+          description: TSL, signed decimal string
+          allOf: [{ $ref: '#/components/schemas/DecimalAmount' }]
         transactionCurrency: { type: string, pattern: '^[A-Z]{3}$', description: RTCUR }
         costCentre: { type: string, nullable: true, description: RCNTR }
         profitCentre: { type: string, nullable: true, description: PRCTR }
@@ -1135,5 +1349,81 @@ components:
       required: [data, pagination, extraction]
       properties:
         data: { type: array, items: { $ref: '#/components/schemas/FixedAssetValue' } }
+        pagination: { $ref: '#/components/schemas/Pagination' }
+        extraction: { $ref: '#/components/schemas/ExtractionMeta' }
+    BankStatementLine:
+      type: object
+      description: FEBKO header with FEBEP line. Field names to verify against live SAP (brief Appendix A garbling).
+      required: [companyCode, statementId, houseBank, accountId, statementDate, lineItem,
+        valueDate, amount, currency]
+      properties:
+        companyCode: { type: string, enum: [MC01, MC02, MC03], description: BUKRS }
+        statementId: { type: string, description: FEBKO-KUKEY short key }
+        houseBank: { type: string, description: HBKID }
+        accountId: { type: string, description: HKTID }
+        statementDate: { type: string, format: date, description: FEBKO-AZDAT }
+        lineItem: { type: string, description: FEBEP line number }
+        valueDate: { type: string, format: date, description: FEBEP-VALUT }
+        postingDate: { type: string, format: date, nullable: true, description: FEBEP-BUDAT }
+        amount: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: WAERS }
+        businessTransactionCode: { type: string, nullable: true, description: External transaction code from bank file }
+        reference: { type: string, nullable: true, description: FEBEP-CHECT or payment reference }
+        payeePayerName: { type: string, nullable: true }
+        clearingDocument: { type: string, nullable: true, description: SAP document cleared by this line, if posted }
+    BankStatementPage:
+      type: object
+      required: [data, pagination, extraction]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/BankStatementLine' } }
+        pagination: { $ref: '#/components/schemas/Pagination' }
+        extraction: { $ref: '#/components/schemas/ExtractionMeta' }
+    BudgetActualLine:
+      type: object
+      description: COSP/COSS plan version joined to actuals by the connector, one record per cost centre, cost element, period.
+      required: [controllingArea, companyCode, costCentre, costElement, fiscalYear,
+        fiscalPeriod, budgetAmount, actualAmount, currency]
+      properties:
+        controllingArea: { type: string, description: KOKRS }
+        companyCode: { type: string, enum: [MC01, MC02, MC03], description: BUKRS via CSKS }
+        costCentre: { type: string, description: KOSTL }
+        costElement: { type: string, description: KSTAR }
+        fiscalYear: { type: string, pattern: '^\d{4}$', description: GJAHR }
+        fiscalPeriod: { type: string, pattern: '^\d{3}$', description: Period 001-016 }
+        planVersion: { type: string, nullable: true, description: VERSN of the budget version }
+        budgetAmount: { $ref: '#/components/schemas/DecimalAmount' }
+        actualAmount: { $ref: '#/components/schemas/DecimalAmount' }
+        committedAmount: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: Controlling area currency }
+    BudgetActualPage:
+      type: object
+      required: [data, pagination, extraction]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/BudgetActualLine' } }
+        pagination: { $ref: '#/components/schemas/Pagination' }
+        extraction: { $ref: '#/components/schemas/ExtractionMeta' }
+    InventoryPosition:
+      type: object
+      description: MARD storage-location quantities joined to MBEW valuation.
+      required: [companyCode, plant, storageLocation, material, unrestrictedQuantity,
+        stockUnit, stockValue, currency]
+      properties:
+        companyCode: { type: string, enum: [MC01, MC02, MC03], description: BUKRS via plant }
+        plant: { type: string, enum: [PL01, PL02, PL03, PL04, PL05, PL06, PL07], description: WERKS }
+        storageLocation: { type: string, description: LGORT }
+        material: { type: string, description: MATNR }
+        batch: { type: string, nullable: true, description: CHARG, null if not batch-managed }
+        unrestrictedQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        qualityInspectionQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        blockedQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        stockUnit: { type: string, description: Base unit of measure }
+        stockValue: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        lastMovementDate: { type: string, format: date, nullable: true, description: MARD last goods movement }
+    InventoryPage:
+      type: object
+      required: [data, pagination, extraction]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/InventoryPosition' } }
         pagination: { $ref: '#/components/schemas/Pagination' }
         extraction: { $ref: '#/components/schemas/ExtractionMeta' }
