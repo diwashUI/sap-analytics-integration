@@ -73,10 +73,11 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 3 of 15 (Dec 15, 2026): D1 Integration Architecture first complete
-draft compiled (`docs/D1_Integration_Architecture_v1.md`) with 4 data
-flow diagrams, 3 Mermaid sequence diagrams and a 15-risk register.
-Next: D2 API specification, source endpoints (Day 4). See
+Day 4 of 15 (Dec 16, 2026): D2 source half specified, 12 SAP source
+endpoints SRC-001..012 in OpenAPI 3.0
+(`api-specs/API_SAP_Source_v1.yaml`) with Postman collection and source
+API design document (`docs/API_Source_Endpoints_v1.md`). Next: FinSight
+destination endpoints DST-001..012 and Spectral lint (Day 5). See
 [CHANGELOG.md](CHANGELOG.md) for daily progress.
 
 ## Sources and templates

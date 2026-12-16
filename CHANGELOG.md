@@ -63,3 +63,29 @@ Daily progress log for Project 1B. One entry per project day (Dec 13–27, 2026)
 - Verified: all 14 Draw.io XML files parse as well-formed XML, PNGs
   rendered and checked visually, Mermaid blocks structurally validated
   (participants, alt/loop/end balance), D1 image links resolve.
+
+## Day 4 — Dec 16, 2026: API Specification, Source Endpoints (SAP)
+
+- Specified all 12 source endpoints SRC-001..012 in
+  `api-specs/API_SAP_Source_v1.yaml` (OpenAPI 3.0.3): GL, AP, AR, Cost
+  Centre, Profit Centre, Material Ledger, PO, SO, Fixed Assets, Bank
+  Statements, Budget/Actual, Inventory. Each endpoint records its SAP
+  extraction mechanism (ODP/CDS, OData fallback, IDoc/file trigger),
+  cadence, RFC bulkhead (47 of 50 allocated, 3 reserved), OAuth 2.0
+  domain scope, cursor pagination, delta-token semantics, rate-limit
+  headers and an example payload.
+- Wrote `docs/API_Source_Endpoints_v1.md`: the connector-normalised
+  contract decision (SAP does not expose these exact REST paths),
+  endpoint catalogue, authentication, pagination, delta, rate limiting,
+  the single error schema, and assumptions/open questions (Azure AD
+  tenant, SAP authorisation objects, proposed limits, FEBKO/FEBEP and
+  ANLP field verification, bank feed format).
+- Added `api-specs/API_SAP_Source_Postman_v1.json`, a Postman v2.1
+  collection with all 12 source requests generated from the YAML so
+  paths and scopes match the contract exactly.
+- Verified: YAML parses, 12 operations SRC-001..012 in order, all local
+  $refs resolve, operationIds and scopes unique and matched, every
+  endpoint carries pagination/delta parameters, documented error
+  responses and an example whose fields match its schema. Postman JSON
+  parses with 12 GET requests. Spectral lint is Day 5, with the
+  destination endpoints.
