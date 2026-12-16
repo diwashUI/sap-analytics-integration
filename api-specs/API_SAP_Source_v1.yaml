@@ -391,6 +391,298 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
         '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/source/material-ledger-entries:
+    get:
+      tags: [Material Ledger]
+      operationId: getMaterialLedgerEntries
+      summary: SRC-006 Material Ledger valuation entries (ODP delta, ACDOCA/MBEW)
+      description: |
+        Extraction: ODP delta via CDS view on ACDOCA material-ledger postings
+        joined to MBEW valuation data. Cadence: hourly. RFC bulkhead: 4 of 50.
+        One record per material, plant and fiscal period with standard and
+        moving-average price, valuated stock and price differences.
+      security:
+        - azureAdClientCredentials: [sap.extract.material-ledger]
+      parameters:
+        - $ref: '#/components/parameters/CompanyCode'
+        - $ref: '#/components/parameters/ExtractionMode'
+        - $ref: '#/components/parameters/DeltaToken'
+        - $ref: '#/components/parameters/DateFrom'
+        - $ref: '#/components/parameters/DateTo'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: plant
+          in: query
+          description: Filter by plant (WERKS), PL01 to PL07.
+          schema: { type: string, enum: [PL01, PL02, PL03, PL04, PL05, PL06, PL07] }
+        - name: material
+          in: query
+          description: Filter by material number (MATNR).
+          schema: { type: string, maxLength: 40 }
+      responses:
+        '200':
+          description: Page of material ledger period entries for one extraction run.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MaterialLedgerPage' }
+              example:
+                data:
+                  - companyCode: MC01
+                    plant: PL01
+                    material: RM-STEEL-4140
+                    valuationArea: PL01
+                    fiscalYear: '2026'
+                    fiscalPeriod: '009'
+                    standardPrice: '612.50'
+                    movingAveragePrice: '618.75'
+                    priceUnit: 1
+                    stockQuantity: '45210.000'
+                    stockUnit: KG
+                    stockValue: '27973687.50'
+                    priceDifferenceAmount: '282562.50'
+                    currency: INR
+                pagination: { next_cursor: null, has_more: false, page_size: 500 }
+                extraction:
+                  run_id: run-2026-12-16-0600-ml
+                  extracted_at: '2026-12-16T06:03:19+05:30'
+                  mode: delta
+                  next_delta_token: dt-ml-20261216-0600
+                  watermark: '2026-12-16T05:57:03+05:30'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/source/purchase-orders:
+    get:
+      tags: [Purchase Orders]
+      operationId: getPurchaseOrders
+      summary: SRC-007 Purchase order items (ODP delta, EKKO/EKPO/EKET)
+      description: |
+        Extraction: ODP delta on EKKO/EKPO with EKET schedule lines; OData via
+        SAP Gateway is the documented fallback if ODP delta is unavailable for
+        a purchasing organisation. Cadence: delta every 30 minutes. RFC
+        bulkhead: 4 of 50. One record per PO item with earliest open schedule
+        line; delivered/invoiced quantities are connector-derived aggregates.
+      security:
+        - azureAdClientCredentials: [sap.extract.purchase-orders]
+      parameters:
+        - $ref: '#/components/parameters/CompanyCode'
+        - $ref: '#/components/parameters/ExtractionMode'
+        - $ref: '#/components/parameters/DeltaToken'
+        - $ref: '#/components/parameters/DateFrom'
+        - $ref: '#/components/parameters/DateTo'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: plant
+          in: query
+          description: Filter by plant (EKPO-WERKS), PL01 to PL07.
+          schema: { type: string, enum: [PL01, PL02, PL03, PL04, PL05, PL06, PL07] }
+        - name: vendor
+          in: query
+          description: Filter by vendor account (EKKO-LIFNR).
+          schema: { type: string, maxLength: 10 }
+      responses:
+        '200':
+          description: Page of purchase order items for one extraction run.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PurchaseOrderPage' }
+              example:
+                data:
+                  - companyCode: MC01
+                    purchaseOrder: '4500012345'
+                    item: '00010'
+                    vendor: '100045'
+                    purchasingOrganisation: MP01
+                    plant: PL01
+                    material: RM-STEEL-4140
+                    documentDate: '2026-12-08'
+                    orderQuantity: '20000.000'
+                    orderUnit: KG
+                    netPrice: '612.50'
+                    netValue: '12250000.00'
+                    currency: INR
+                    deliveryDate: '2026-12-20'
+                    deliveredQuantity: '8500.000'
+                    invoicedQuantity: '8500.000'
+                pagination: { next_cursor: null, has_more: false, page_size: 500 }
+                extraction:
+                  run_id: run-2026-12-16-0600-po
+                  extracted_at: '2026-12-16T06:03:52+05:30'
+                  mode: delta
+                  next_delta_token: dt-po-20261216-0600
+                  watermark: '2026-12-16T05:59:15+05:30'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/source/sales-orders:
+    get:
+      tags: [Sales Orders]
+      operationId: getSalesOrders
+      summary: SRC-008 Sales order items (ODP delta, VBAK/VBAP/VBEP)
+      description: |
+        Extraction: ODP delta on VBAK/VBAP with VBEP schedule lines; OData via
+        SAP Gateway is the documented fallback. Cadence: delta every 30
+        minutes. RFC bulkhead: 4 of 50. GST breakdown carried per item so
+        revenue analytics never re-derive tax splits (constraint C8).
+      security:
+        - azureAdClientCredentials: [sap.extract.sales-orders]
+      parameters:
+        - $ref: '#/components/parameters/CompanyCode'
+        - $ref: '#/components/parameters/ExtractionMode'
+        - $ref: '#/components/parameters/DeltaToken'
+        - $ref: '#/components/parameters/DateFrom'
+        - $ref: '#/components/parameters/DateTo'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: customer
+          in: query
+          description: Filter by sold-to customer (VBAK-KUNNR).
+          schema: { type: string, maxLength: 10 }
+        - name: sales_organisation
+          in: query
+          description: Filter by sales organisation (VBAK-VKORG).
+          schema: { type: string, maxLength: 4 }
+      responses:
+        '200':
+          description: Page of sales order items for one extraction run.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalesOrderPage' }
+              example:
+                data:
+                  - companyCode: MC03
+                    salesOrder: '0000012345'
+                    item: '000010'
+                    customer: '200118'
+                    salesOrganisation: MS03
+                    plant: PL06
+                    material: FG-ECU-220
+                    orderDate: '2026-12-12'
+                    orderQuantity: '1200.000'
+                    salesUnit: EA
+                    netValue: '778000.00'
+                    currency: INR
+                    requestedDeliveryDate: '2026-12-22'
+                    confirmedQuantity: '1200.000'
+                    cgstAmount: '0.00'
+                    sgstAmount: '0.00'
+                    igstAmount: '140000.00'
+                pagination: { next_cursor: null, has_more: false, page_size: 500 }
+                extraction:
+                  run_id: run-2026-12-16-0600-so
+                  extracted_at: '2026-12-16T06:04:26+05:30'
+                  mode: delta
+                  next_delta_token: dt-so-20261216-0600
+                  watermark: '2026-12-16T05:59:33+05:30'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/source/fixed-assets:
+    get:
+      tags: [Fixed Assets]
+      operationId: getFixedAssets
+      summary: SRC-009 Fixed asset values by period (ODP delta, ANLA/ANLZ/ANLP)
+      description: |
+        Extraction: ODP delta on ANLA (master), ANLZ (time-dependent cost
+        centre), ANLP (period values). Cadence: daily after the nightly batch,
+        low volume. RFC bulkhead: 2 of 50. Appendix A ANLP field names look
+        garbled in the brief PDF; standard SAP naming is used here and must be
+        verified against the live system before build (open question).
+      security:
+        - azureAdClientCredentials: [sap.extract.fixed-assets]
+      parameters:
+        - $ref: '#/components/parameters/CompanyCode'
+        - $ref: '#/components/parameters/ExtractionMode'
+        - $ref: '#/components/parameters/DeltaToken'
+        - $ref: '#/components/parameters/DateFrom'
+        - $ref: '#/components/parameters/DateTo'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: asset_class
+          in: query
+          description: Filter by asset class (ANLA-ANLKL).
+          schema: { type: string, maxLength: 8 }
+        - name: fiscal_period
+          in: query
+          description: Fiscal period YYYY-PPP, e.g. 2026-009.
+          schema: { type: string, pattern: '^\d{4}-\d{3}$' }
+      responses:
+        '200':
+          description: Page of fixed asset period values for one extraction run.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FixedAssetPage' }
+              example:
+                data:
+                  - companyCode: MC01
+                    assetNumber: '1000234'
+                    assetSubNumber: '0000'
+                    assetClass: '3000'
+                    description: CNC machining centre, Pune line 3
+                    costCentre: CC-PL01-100
+                    capitalisationDate: '2024-06-15'
+                    depreciationArea: '01'
+                    fiscalYear: '2026'
+                    fiscalPeriod: '009'
+                    acquisitionValue: '48500000.00'
+                    periodDepreciation: '404166.67'
+                    accumulatedDepreciation: '12125000.00'
+                    netBookValue: '36375000.00'
+                    currency: INR
+                pagination: { next_cursor: null, has_more: false, page_size: 500 }
+                extraction:
+                  run_id: run-2026-12-16-0600-fa
+                  extracted_at: '2026-12-16T06:05:01+05:30'
+                  mode: delta
+                  next_delta_token: dt-fa-20261216-0600
+                  watermark: '2026-12-16T04:45:00+05:30'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
   # __NEXT_PATHS__
 components:
   securitySchemes:
@@ -724,5 +1016,124 @@ components:
       required: [data, pagination, extraction]
       properties:
         data: { type: array, items: { $ref: '#/components/schemas/ProfitCentrePosting' } }
+        pagination: { $ref: '#/components/schemas/Pagination' }
+        extraction: { $ref: '#/components/schemas/ExtractionMeta' }
+    DecimalQuantity:
+      type: string
+      description: Quantity as decimal string with three places (SAP quantity precision), never a JSON number.
+      pattern: '^-?\d+\.\d{3}$'
+      example: '45210.000'
+    MaterialLedgerEntry:
+      type: object
+      description: MBEW valuation joined to ACDOCA material-ledger period postings.
+      required: [companyCode, plant, material, fiscalYear, fiscalPeriod, stockQuantity,
+        stockUnit, stockValue, currency]
+      properties:
+        companyCode: { type: string, enum: [MC01, MC02, MC03], description: BUKRS via valuation area }
+        plant: { type: string, enum: [PL01, PL02, PL03, PL04, PL05, PL06, PL07], description: WERKS }
+        material: { type: string, description: MATNR }
+        valuationArea: { type: string, nullable: true, description: BWKEY }
+        fiscalYear: { type: string, pattern: '^\d{4}$', description: LFGJA }
+        fiscalPeriod: { type: string, pattern: '^\d{3}$', description: LFMON }
+        standardPrice: { $ref: '#/components/schemas/DecimalAmount' }
+        movingAveragePrice: { $ref: '#/components/schemas/DecimalAmount' }
+        priceUnit: { type: integer, minimum: 1, nullable: true, description: PEINH }
+        stockQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        stockUnit: { type: string, description: Base unit of measure }
+        stockValue: { $ref: '#/components/schemas/DecimalAmount' }
+        priceDifferenceAmount: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+    MaterialLedgerPage:
+      type: object
+      required: [data, pagination, extraction]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/MaterialLedgerEntry' } }
+        pagination: { $ref: '#/components/schemas/Pagination' }
+        extraction: { $ref: '#/components/schemas/ExtractionMeta' }
+    PurchaseOrderItem:
+      type: object
+      description: EKKO header with EKPO item and earliest open EKET schedule line.
+      required: [companyCode, purchaseOrder, item, vendor, plant, documentDate,
+        orderQuantity, orderUnit, netValue, currency]
+      properties:
+        companyCode: { type: string, enum: [MC01, MC02, MC03], description: EKKO-BUKRS }
+        purchaseOrder: { type: string, description: EBELN }
+        item: { type: string, description: EBELP }
+        vendor: { type: string, description: EKKO-LIFNR }
+        purchasingOrganisation: { type: string, nullable: true, description: EKORG }
+        plant: { type: string, enum: [PL01, PL02, PL03, PL04, PL05, PL06, PL07], description: EKPO-WERKS }
+        material: { type: string, nullable: true, description: EKPO-MATNR, null for text items }
+        documentDate: { type: string, format: date, description: EKKO-BEDAT }
+        orderQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        orderUnit: { type: string, description: EKPO-MEINS }
+        netPrice: { $ref: '#/components/schemas/DecimalAmount' }
+        netValue: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: EKKO-WAERS }
+        deliveryDate: { type: string, format: date, nullable: true, description: EKET-EINDT, earliest open schedule line }
+        deliveredQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        invoicedQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
+    PurchaseOrderPage:
+      type: object
+      required: [data, pagination, extraction]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/PurchaseOrderItem' } }
+        pagination: { $ref: '#/components/schemas/Pagination' }
+        extraction: { $ref: '#/components/schemas/ExtractionMeta' }
+    SalesOrderItem:
+      type: object
+      description: VBAK header with VBAP item and VBEP schedule line, GST breakdown included.
+      required: [companyCode, salesOrder, item, customer, orderDate, orderQuantity,
+        salesUnit, netValue, currency]
+      properties:
+        companyCode: { type: string, enum: [MC01, MC02, MC03], description: VBAP-BUKRS_VF }
+        salesOrder: { type: string, description: VBELN }
+        item: { type: string, description: POSNR }
+        customer: { type: string, description: VBAK-KUNNR }
+        salesOrganisation: { type: string, nullable: true, description: VKORG }
+        plant: { type: string, nullable: true, description: VBAP-WERKS }
+        material: { type: string, nullable: true, description: VBAP-MATNR }
+        orderDate: { type: string, format: date, description: VBAK-AUDAT }
+        orderQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        salesUnit: { type: string, description: VBAP-VRKME }
+        netValue: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: VBAK-WAERK }
+        requestedDeliveryDate: { type: string, format: date, nullable: true, description: VBEP-EDATU }
+        confirmedQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        cgstAmount: { $ref: '#/components/schemas/DecimalAmount' }
+        sgstAmount: { $ref: '#/components/schemas/DecimalAmount' }
+        igstAmount: { $ref: '#/components/schemas/DecimalAmount' }
+    SalesOrderPage:
+      type: object
+      required: [data, pagination, extraction]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/SalesOrderItem' } }
+        pagination: { $ref: '#/components/schemas/Pagination' }
+        extraction: { $ref: '#/components/schemas/ExtractionMeta' }
+    FixedAssetValue:
+      type: object
+      description: ANLA master with ANLZ assignment and ANLP period values. Field names to verify against live SAP (brief Appendix A garbling).
+      required: [companyCode, assetNumber, assetSubNumber, assetClass, depreciationArea,
+        fiscalYear, fiscalPeriod, netBookValue, currency]
+      properties:
+        companyCode: { type: string, enum: [MC01, MC02, MC03], description: BUKRS }
+        assetNumber: { type: string, description: ANLN1 }
+        assetSubNumber: { type: string, description: ANLN2 }
+        assetClass: { type: string, description: ANLKL }
+        description: { type: string, nullable: true, description: ANLA-TXT50 }
+        costCentre: { type: string, nullable: true, description: ANLZ-KOSTL }
+        capitalisationDate: { type: string, format: date, nullable: true, description: ANLA-AKTIV }
+        depreciationArea: { type: string, description: AFABE }
+        fiscalYear: { type: string, pattern: '^\d{4}$', description: GJAHR }
+        fiscalPeriod: { type: string, pattern: '^\d{3}$', description: Period 001-016 }
+        acquisitionValue: { $ref: '#/components/schemas/DecimalAmount' }
+        periodDepreciation: { $ref: '#/components/schemas/DecimalAmount' }
+        accumulatedDepreciation: { $ref: '#/components/schemas/DecimalAmount' }
+        netBookValue: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+    FixedAssetPage:
+      type: object
+      required: [data, pagination, extraction]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/FixedAssetValue' } }
         pagination: { $ref: '#/components/schemas/Pagination' }
         extraction: { $ref: '#/components/schemas/ExtractionMeta' }
