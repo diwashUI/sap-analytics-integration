@@ -107,6 +107,290 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
         '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/source/accounts-payable-items:
+    get:
+      tags: [Accounts Payable]
+      operationId: getAccountsPayableItems
+      summary: SRC-002 Accounts Payable open items (ODP delta, BSIK)
+      description: |
+        Extraction: ODP delta on BSIK open items, vendor master delta from
+        LFA1/LFC1 applied first. Cadence: delta every 30 minutes. RFC bulkhead:
+        5 of 50. GST breakdown (CGST/SGST/IGST) carried per item (constraint C8).
+      security:
+        - azureAdClientCredentials: [sap.extract.accounts-payable]
+      parameters:
+        - $ref: '#/components/parameters/CompanyCode'
+        - $ref: '#/components/parameters/ExtractionMode'
+        - $ref: '#/components/parameters/DeltaToken'
+        - $ref: '#/components/parameters/DateFrom'
+        - $ref: '#/components/parameters/DateTo'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: vendor
+          in: query
+          description: Filter by vendor account (LIFNR).
+          schema: { type: string, maxLength: 10 }
+        - name: due_before
+          in: query
+          description: Only items with net due date on or before this date.
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Page of AP open items for one extraction run.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountsPayablePage' }
+              example:
+                data:
+                  - companyCode: MC01
+                    vendor: '100045'
+                    vendorName: Shree Steel Traders
+                    documentNumber: '1900002210'
+                    fiscalYear: '2026'
+                    lineItem: '001'
+                    postingDate: '2026-12-10'
+                    baselineDate: '2026-12-10'
+                    netDueDate: '2027-01-09'
+                    paymentTerms: Z030
+                    amount: '-472000.00'
+                    currency: INR
+                    reconciliationAccount: '160100'
+                    taxCode: I1
+                    cgstAmount: '36000.00'
+                    sgstAmount: '36000.00'
+                    igstAmount: '0.00'
+                    referenceDocument: GSTIN27AAKCS1234F1Z5
+                pagination: { next_cursor: null, has_more: false, page_size: 500 }
+                extraction:
+                  run_id: run-2026-12-16-0600-ap
+                  extracted_at: '2026-12-16T06:01:04+05:30'
+                  mode: delta
+                  next_delta_token: dt-ap-20261216-0600
+                  watermark: '2026-12-16T05:59:41+05:30'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/source/accounts-receivable-items:
+    get:
+      tags: [Accounts Receivable]
+      operationId: getAccountsReceivableItems
+      summary: SRC-003 Accounts Receivable open items (ODP delta, BSID)
+      description: |
+        Extraction: ODP delta on BSID open items, customer master delta from
+        KNA1/KNC1 applied first. Cadence: delta every 30 minutes. RFC bulkhead:
+        5 of 50. Dunning level carried for collections analytics.
+      security:
+        - azureAdClientCredentials: [sap.extract.accounts-receivable]
+      parameters:
+        - $ref: '#/components/parameters/CompanyCode'
+        - $ref: '#/components/parameters/ExtractionMode'
+        - $ref: '#/components/parameters/DeltaToken'
+        - $ref: '#/components/parameters/DateFrom'
+        - $ref: '#/components/parameters/DateTo'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: customer
+          in: query
+          description: Filter by customer account (KUNNR).
+          schema: { type: string, maxLength: 10 }
+        - name: overdue_only
+          in: query
+          description: Only items past net due date at extraction time.
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Page of AR open items for one extraction run.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountsReceivablePage' }
+              example:
+                data:
+                  - companyCode: MC03
+                    customer: '200118'
+                    customerName: Kaveri Auto Systems
+                    documentNumber: '1400007781'
+                    fiscalYear: '2026'
+                    lineItem: '001'
+                    postingDate: '2026-11-28'
+                    netDueDate: '2026-12-28'
+                    paymentTerms: Z030
+                    amount: '918000.00'
+                    currency: INR
+                    reconciliationAccount: '140100'
+                    dunningLevel: 1
+                    taxCode: O1
+                    cgstAmount: '0.00'
+                    sgstAmount: '0.00'
+                    igstAmount: '140000.00'
+                    referenceDocument: INV-2026-8841
+                pagination: { next_cursor: null, has_more: false, page_size: 500 }
+                extraction:
+                  run_id: run-2026-12-16-0600-ar
+                  extracted_at: '2026-12-16T06:01:37+05:30'
+                  mode: delta
+                  next_delta_token: dt-ar-20261216-0600
+                  watermark: '2026-12-16T05:59:52+05:30'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/source/cost-centre-postings:
+    get:
+      tags: [Cost Centre]
+      operationId: getCostCentrePostings
+      summary: SRC-004 Cost Centre postings and hierarchy (ODP delta, COSP/COSS)
+      description: |
+        Extraction: ODP delta on COSP (external postings) and COSS (internal
+        postings), masters CSKS/CSKT, hierarchy from SETNODE/SETLEAF refreshed
+        daily. Cadence: hourly. RFC bulkhead: 3 of 50. One record per cost
+        centre, cost element and fiscal period (period values flattened).
+      security:
+        - azureAdClientCredentials: [sap.extract.cost-centre]
+      parameters:
+        - $ref: '#/components/parameters/CompanyCode'
+        - $ref: '#/components/parameters/ExtractionMode'
+        - $ref: '#/components/parameters/DeltaToken'
+        - $ref: '#/components/parameters/DateFrom'
+        - $ref: '#/components/parameters/DateTo'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: cost_centre
+          in: query
+          description: Filter by cost centre (KOSTL).
+          schema: { type: string, maxLength: 10 }
+        - name: fiscal_period
+          in: query
+          description: Fiscal period YYYY-PPP, e.g. 2026-009.
+          schema: { type: string, pattern: '^\d{4}-\d{3}$' }
+      responses:
+        '200':
+          description: Page of cost centre period postings for one extraction run.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CostCentrePage' }
+              example:
+                data:
+                  - controllingArea: MC00
+                    costCentre: CC-PL01-100
+                    costCentreName: Pune Engine Machining
+                    companyCode: MC01
+                    fiscalYear: '2026'
+                    fiscalPeriod: '009'
+                    costElement: '610100'
+                    actualAmount: '1845000.00'
+                    currency: INR
+                    hierarchyNode: MC01-PROD-PUNE
+                    validFrom: '2026-04-01'
+                pagination: { next_cursor: null, has_more: false, page_size: 500 }
+                extraction:
+                  run_id: run-2026-12-16-0600-cc
+                  extracted_at: '2026-12-16T06:02:11+05:30'
+                  mode: delta
+                  next_delta_token: dt-cc-20261216-0600
+                  watermark: '2026-12-16T05:58:20+05:30'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/source/profit-centre-postings:
+    get:
+      tags: [Profit Centre]
+      operationId: getProfitCentrePostings
+      summary: SRC-005 Profit Centre postings and hierarchy (ODP delta, ACDOCA/CEPC)
+      description: |
+        Extraction: ODP delta on ACDOCA aggregated by profit centre (PRCTR),
+        masters CEPC/CEPCT, hierarchy from SETNODE/SETLEAF refreshed daily.
+        Cadence: hourly. RFC bulkhead: 2 of 50. Segment carried for segment
+        reporting alignment (mapping domain 5, Day 6).
+      security:
+        - azureAdClientCredentials: [sap.extract.profit-centre]
+      parameters:
+        - $ref: '#/components/parameters/CompanyCode'
+        - $ref: '#/components/parameters/ExtractionMode'
+        - $ref: '#/components/parameters/DeltaToken'
+        - $ref: '#/components/parameters/DateFrom'
+        - $ref: '#/components/parameters/DateTo'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: profit_centre
+          in: query
+          description: Filter by profit centre (PRCTR).
+          schema: { type: string, maxLength: 10 }
+        - name: fiscal_period
+          in: query
+          description: Fiscal period YYYY-PPP, e.g. 2026-009.
+          schema: { type: string, pattern: '^\d{4}-\d{3}$' }
+      responses:
+        '200':
+          description: Page of profit centre period postings for one extraction run.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProfitCentrePage' }
+              example:
+                data:
+                  - controllingArea: MC00
+                    profitCentre: PC-AUTO
+                    profitCentreName: Automotive Components
+                    segment: SEG-AUTO
+                    companyCode: MC01
+                    fiscalYear: '2026'
+                    fiscalPeriod: '009'
+                    glAccount: '400100'
+                    amount: '-9640000.00'
+                    currency: INR
+                    hierarchyNode: MC-GROUP-AUTO
+                pagination: { next_cursor: null, has_more: false, page_size: 500 }
+                extraction:
+                  run_id: run-2026-12-16-0600-pc
+                  extracted_at: '2026-12-16T06:02:44+05:30'
+                  mode: delta
+                  next_delta_token: dt-pc-20261216-0600
+                  watermark: '2026-12-16T05:58:47+05:30'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
   # __NEXT_PATHS__
 components:
   securitySchemes:
@@ -330,5 +614,115 @@ components:
         data:
           type: array
           items: { $ref: '#/components/schemas/GeneralLedgerEntry' }
+        pagination: { $ref: '#/components/schemas/Pagination' }
+        extraction: { $ref: '#/components/schemas/ExtractionMeta' }
+    AccountsPayableItem:
+      type: object
+      description: One BSIK open item with vendor master fields (LFA1) and GST breakdown.
+      required: [companyCode, vendor, documentNumber, fiscalYear, lineItem, postingDate,
+        netDueDate, amount, currency]
+      properties:
+        companyCode: { type: string, enum: [MC01, MC02, MC03], description: BUKRS }
+        vendor: { type: string, description: LIFNR }
+        vendorName: { type: string, nullable: true, description: LFA1-NAME1 }
+        documentNumber: { type: string, description: BELNR }
+        fiscalYear: { type: string, pattern: '^\d{4}$', description: GJAHR }
+        lineItem: { type: string, description: BUZEI }
+        postingDate: { type: string, format: date, description: BUDAT }
+        baselineDate: { type: string, format: date, nullable: true, description: ZFBDT }
+        netDueDate: { type: string, format: date, description: Derived from baseline date and payment terms }
+        paymentTerms: { type: string, nullable: true, description: ZTERM }
+        amount: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: WAERS }
+        reconciliationAccount: { type: string, nullable: true, description: HKONT }
+        taxCode: { type: string, nullable: true, description: MWSKZ }
+        cgstAmount: { $ref: '#/components/schemas/DecimalAmount' }
+        sgstAmount: { $ref: '#/components/schemas/DecimalAmount' }
+        igstAmount: { $ref: '#/components/schemas/DecimalAmount' }
+        referenceDocument: { type: string, nullable: true, description: XBLNR, vendor invoice/GST reference }
+    AccountsPayablePage:
+      type: object
+      required: [data, pagination, extraction]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/AccountsPayableItem' } }
+        pagination: { $ref: '#/components/schemas/Pagination' }
+        extraction: { $ref: '#/components/schemas/ExtractionMeta' }
+    AccountsReceivableItem:
+      type: object
+      description: One BSID open item with customer master fields (KNA1) and GST breakdown.
+      required: [companyCode, customer, documentNumber, fiscalYear, lineItem, postingDate,
+        netDueDate, amount, currency]
+      properties:
+        companyCode: { type: string, enum: [MC01, MC02, MC03], description: BUKRS }
+        customer: { type: string, description: KUNNR }
+        customerName: { type: string, nullable: true, description: KNA1-NAME1 }
+        documentNumber: { type: string, description: BELNR }
+        fiscalYear: { type: string, pattern: '^\d{4}$', description: GJAHR }
+        lineItem: { type: string, description: BUZEI }
+        postingDate: { type: string, format: date, description: BUDAT }
+        netDueDate: { type: string, format: date }
+        paymentTerms: { type: string, nullable: true, description: ZTERM }
+        amount: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: WAERS }
+        reconciliationAccount: { type: string, nullable: true, description: HKONT }
+        dunningLevel: { type: integer, minimum: 0, nullable: true, description: MANST }
+        taxCode: { type: string, nullable: true, description: MWSKZ }
+        cgstAmount: { $ref: '#/components/schemas/DecimalAmount' }
+        sgstAmount: { $ref: '#/components/schemas/DecimalAmount' }
+        igstAmount: { $ref: '#/components/schemas/DecimalAmount' }
+        referenceDocument: { type: string, nullable: true, description: XBLNR }
+    AccountsReceivablePage:
+      type: object
+      required: [data, pagination, extraction]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/AccountsReceivableItem' } }
+        pagination: { $ref: '#/components/schemas/Pagination' }
+        extraction: { $ref: '#/components/schemas/ExtractionMeta' }
+    CostCentrePosting:
+      type: object
+      description: COSP/COSS period value flattened to one record per cost centre, cost element, period. Master text from CSKT, hierarchy node from SETNODE/SETLEAF.
+      required: [controllingArea, costCentre, companyCode, fiscalYear, fiscalPeriod,
+        costElement, actualAmount, currency]
+      properties:
+        controllingArea: { type: string, description: KOKRS }
+        costCentre: { type: string, description: KOSTL }
+        costCentreName: { type: string, nullable: true, description: CSKT-KTEXT }
+        companyCode: { type: string, enum: [MC01, MC02, MC03], description: BUKRS via CSKS }
+        fiscalYear: { type: string, pattern: '^\d{4}$', description: GJAHR }
+        fiscalPeriod: { type: string, pattern: '^\d{3}$', description: Period 001-016 incl. special periods }
+        costElement: { type: string, description: KSTAR }
+        actualAmount: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: Controlling area currency }
+        hierarchyNode: { type: string, nullable: true, description: SETNODE set name, daily hierarchy refresh }
+        validFrom: { type: string, format: date, nullable: true, description: CSKS-DATAB }
+    CostCentrePage:
+      type: object
+      required: [data, pagination, extraction]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/CostCentrePosting' } }
+        pagination: { $ref: '#/components/schemas/Pagination' }
+        extraction: { $ref: '#/components/schemas/ExtractionMeta' }
+    ProfitCentrePosting:
+      type: object
+      description: ACDOCA amount aggregated by profit centre, account and period. Master text from CEPCT, hierarchy node from SETNODE/SETLEAF.
+      required: [controllingArea, profitCentre, companyCode, fiscalYear, fiscalPeriod,
+        glAccount, amount, currency]
+      properties:
+        controllingArea: { type: string, description: KOKRS }
+        profitCentre: { type: string, description: PRCTR }
+        profitCentreName: { type: string, nullable: true, description: CEPCT-KTEXT }
+        segment: { type: string, nullable: true, description: CEPC-SEGMENT }
+        companyCode: { type: string, enum: [MC01, MC02, MC03], description: BUKRS }
+        fiscalYear: { type: string, pattern: '^\d{4}$', description: RYEAR }
+        fiscalPeriod: { type: string, pattern: '^\d{3}$', description: POPER }
+        glAccount: { type: string, description: RACCT }
+        amount: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        hierarchyNode: { type: string, nullable: true, description: SETNODE set name, daily hierarchy refresh }
+    ProfitCentrePage:
+      type: object
+      required: [data, pagination, extraction]
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/ProfitCentrePosting' } }
         pagination: { $ref: '#/components/schemas/Pagination' }
         extraction: { $ref: '#/components/schemas/ExtractionMeta' }
