@@ -1,0 +1,498 @@
+openapi: 3.0.3
+info:
+  title: FinSight Destination Ingestion API (DST-001..012)
+  version: 1.0.0
+  description: |
+    Destination contract for loading transformed SAP S/4HANA data into Zetheta
+    FinSight 4.2 for Meridian Manufacturing Ltd. Decision (recorded in D2): the
+    brief does not enumerate DST domain names, so DST-001..012 mirror the twelve
+    source domains SRC-001..012 one-to-one. Each endpoint accepts an idempotent
+    batch of transformed records and upserts on the domain natural key; final
+    per-record outcome arrives by webhook callback. Field names are the proposed
+    FinSight-side contract for platform confirmation (Marcus Wei), not stated
+    facts from the brief. Design narrative: docs/D2_API_Specification_v1.md.
+  contact:
+    name: Diwash Shrestha (Forward Deployed Engineer)
+servers:
+  - url: https://finsight.meridian.internal
+    description: FinSight ingestion endpoint, AWS Mumbai (placeholder host, Day 12 runbook fixes DNS)
+tags:
+  - { name: Accounts Payable, description: 'DST-002 destination domain, mirrors SRC-002' }
+  - { name: Accounts Receivable, description: 'DST-003 destination domain, mirrors SRC-003' }
+  - { name: Bank Statements, description: 'DST-010 destination domain, mirrors SRC-010' }
+  - { name: Budget Actual, description: 'DST-011 destination domain, mirrors SRC-011' }
+  - { name: Cost Centre, description: 'DST-004 destination domain, mirrors SRC-004' }
+  - { name: Fixed Assets, description: 'DST-009 destination domain, mirrors SRC-009' }
+  - { name: General Ledger, description: 'DST-001 destination domain, mirrors SRC-001' }
+  - { name: Inventory, description: 'DST-012 destination domain, mirrors SRC-012' }
+  - { name: Material Ledger, description: 'DST-006 destination domain, mirrors SRC-006' }
+  - { name: Profit Centre, description: 'DST-005 destination domain, mirrors SRC-005' }
+  - { name: Purchase Orders, description: 'DST-007 destination domain, mirrors SRC-007' }
+  - { name: Sales Orders, description: 'DST-008 destination domain, mirrors SRC-008' }
+security:
+  - finSightOAuth: []
+paths:
+  /v1/destination/general-ledger-entries:
+    post:
+      tags: [General Ledger]
+      operationId: ingestGeneralLedgerEntries
+      summary: DST-001 Ingest General Ledger journal entries (mirrors SRC-001)
+      description: |
+        Transformed ACDOCA journal lines, signed amounts, debit/credit preserved. Upsert natural key: company_code + source_document_number + fiscal_year + source_line_item. Batch of 1-1000 records,
+        Idempotency-Key required; replay with same key and payload returns the
+        original receipt, same key with different payload returns 409. Rate
+        limit 120 requests/minute per tenant (proposed, D2 section 6).
+      security:
+        - finSightOAuth: [finsight.ingest.general-ledger]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GeneralLedgerRecordBatch' }
+            example:
+              batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e01
+              source_run_id: run-2026-12-16-0600-dst01
+              webhook_url: https://integration.meridian.internal/webhooks/finsight
+              records:
+                - { lineage_ref: SAP:SRC-001:MC01:example-001, company_code: MC01, source_document_number: '1000001234',
+                  fiscal_year: '2026', source_line_item: '001', posting_date: '2026-12-15', gl_account: '400100',
+                  debit_credit: credit, amount_local_currency: '-125000.00', local_currency: INR,
+                  amount_transaction_currency: '-125000.00', transaction_currency: INR, cost_centre_id: CC-PL01-100,
+                  profit_centre_id: PC-AUTO, reference_document: INV-2026-8841 }
+      callbacks:
+        batchStatus: { $ref: '#/components/callbacks/BatchStatus' }
+      responses:
+        '202':
+          description: Batch accepted for asynchronous load; per-record outcome by webhook. Idempotent replay returns the original receipt with Idempotent-Replay true.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Idempotent-Replay: { $ref: '#/components/headers/IdempotentReplay' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IngestReceipt' }
+              example: { batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e01, domain: DST-001, status: accepted, record_count: 500, correlation_id: 9c1e7a2b-4d5f-4a6b-8c7d-2e3f4a5b6c7d, received_at: '2026-12-17T06:05:00+05:30' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/destination/accounts-payable-items:
+    post:
+      tags: [Accounts Payable]
+      operationId: ingestAccountsPayableItems
+      summary: DST-002 Ingest Accounts Payable open items (mirrors SRC-002)
+      description: |
+        Vendor open items with GST split preserved (constraint C8) for payables ageing. Upsert natural key: company_code + vendor_id + source_document_number + fiscal_year + source_line_item. Batch of 1-1000 records,
+        Idempotency-Key required; replay with same key and payload returns the
+        original receipt, same key with different payload returns 409. Rate
+        limit 120 requests/minute per tenant (proposed, D2 section 6).
+      security:
+        - finSightOAuth: [finsight.ingest.accounts-payable]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountsPayableRecordBatch' }
+            example:
+              batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e02
+              source_run_id: run-2026-12-16-0600-dst02
+              webhook_url: https://integration.meridian.internal/webhooks/finsight
+              records:
+                - { lineage_ref: SAP:SRC-002:MC01:example-002, company_code: MC01, vendor_id: '100045',
+                  vendor_name: Shree Steel Traders, source_document_number: '1900002210', fiscal_year: '2026',
+                  source_line_item: '001', posting_date: '2026-12-10', net_due_date: '2027-01-09', payment_terms: Z030,
+                  amount: '-472000.00', currency: INR, cgst_amount: '36000.00', sgst_amount: '36000.00',
+                  igst_amount: '0.00', reference_document: GSTIN27AAKCS1234F1Z5 }
+      callbacks:
+        batchStatus: { $ref: '#/components/callbacks/BatchStatus' }
+      responses:
+        '202':
+          description: Batch accepted for asynchronous load; per-record outcome by webhook. Idempotent replay returns the original receipt with Idempotent-Replay true.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Idempotent-Replay: { $ref: '#/components/headers/IdempotentReplay' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IngestReceipt' }
+              example: { batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e02, domain: DST-002, status: accepted, record_count: 500, correlation_id: 9c1e7a2b-4d5f-4a6b-8c7d-2e3f4a5b6c7d, received_at: '2026-12-17T06:05:00+05:30' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/destination/accounts-receivable-items:
+    post:
+      tags: [Accounts Receivable]
+      operationId: ingestAccountsReceivableItems
+      summary: DST-003 Ingest Accounts Receivable open items (mirrors SRC-003)
+      description: |
+        Customer open items with GST split and dunning level for collections analytics. Upsert natural key: company_code + customer_id + source_document_number + fiscal_year + source_line_item. Batch of 1-1000 records,
+        Idempotency-Key required; replay with same key and payload returns the
+        original receipt, same key with different payload returns 409. Rate
+        limit 120 requests/minute per tenant (proposed, D2 section 6).
+      security:
+        - finSightOAuth: [finsight.ingest.accounts-receivable]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccountsReceivableRecordBatch' }
+            example:
+              batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e03
+              source_run_id: run-2026-12-16-0600-dst03
+              webhook_url: https://integration.meridian.internal/webhooks/finsight
+              records:
+                - { lineage_ref: SAP:SRC-003:MC01:example-003, company_code: MC03, customer_id: '200118',
+                  customer_name: Kaveri Auto Systems, source_document_number: '1400007781', fiscal_year: '2026',
+                  source_line_item: '001', posting_date: '2026-11-28', net_due_date: '2026-12-28', amount: '918000.00',
+                  currency: INR, dunning_level: 1, cgst_amount: '0.00', sgst_amount: '0.00', igst_amount: '140000.00',
+                  reference_document: INV-2026-8841 }
+      callbacks:
+        batchStatus: { $ref: '#/components/callbacks/BatchStatus' }
+      responses:
+        '202':
+          description: Batch accepted for asynchronous load; per-record outcome by webhook. Idempotent replay returns the original receipt with Idempotent-Replay true.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Idempotent-Replay: { $ref: '#/components/headers/IdempotentReplay' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IngestReceipt' }
+              example: { batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e03, domain: DST-003, status: accepted, record_count: 500, correlation_id: 9c1e7a2b-4d5f-4a6b-8c7d-2e3f4a5b6c7d, received_at: '2026-12-17T06:05:00+05:30' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+components:
+  securitySchemes:
+    finSightOAuth:
+      type: oauth2
+      description: |
+        OAuth 2.0 for FinSight ingestion. The integration service uses client
+        credentials (machine-to-machine, one scope per destination domain);
+        operator tooling uses authorization code with rotating refresh tokens.
+        Token lifetimes are proposed values for platform confirmation (D2
+        section 5): access token 60 minutes, refresh token 30 days, rotated
+        on every use, reuse of a rotated token revokes the token family.
+      flows:
+        clientCredentials:
+          tokenUrl: https://finsight.meridian.internal/oauth2/token
+          scopes:
+            finsight.ingest.general-ledger: Ingest DST-001 General Ledger journal entries
+            finsight.ingest.accounts-payable: Ingest DST-002 Accounts Payable open items
+            finsight.ingest.accounts-receivable: Ingest DST-003 Accounts Receivable open items
+            finsight.ingest.cost-centre: Ingest DST-004 Cost Centre period postings
+            finsight.ingest.profit-centre: Ingest DST-005 Profit Centre period postings
+            finsight.ingest.material-ledger: Ingest DST-006 Material Ledger valuation entries
+            finsight.ingest.purchase-orders: Ingest DST-007 Purchase order items
+            finsight.ingest.sales-orders: Ingest DST-008 Sales order items
+            finsight.ingest.fixed-assets: Ingest DST-009 Fixed asset values by period
+            finsight.ingest.bank-statements: Ingest DST-010 Bank statement lines
+            finsight.ingest.budget-actual: Ingest DST-011 Budget versus actual by cost centre
+            finsight.ingest.inventory: Ingest DST-012 Inventory positions by plant and storage location
+        authorizationCode:
+          authorizationUrl: https://finsight.meridian.internal/oauth2/authorize
+          tokenUrl: https://finsight.meridian.internal/oauth2/token
+          refreshUrl: https://finsight.meridian.internal/oauth2/token
+          scopes:
+            finsight.ingest.general-ledger: Ingest DST-001 General Ledger journal entries
+            finsight.ingest.accounts-payable: Ingest DST-002 Accounts Payable open items
+            finsight.ingest.accounts-receivable: Ingest DST-003 Accounts Receivable open items
+            finsight.ingest.cost-centre: Ingest DST-004 Cost Centre period postings
+            finsight.ingest.profit-centre: Ingest DST-005 Profit Centre period postings
+            finsight.ingest.material-ledger: Ingest DST-006 Material Ledger valuation entries
+            finsight.ingest.purchase-orders: Ingest DST-007 Purchase order items
+            finsight.ingest.sales-orders: Ingest DST-008 Sales order items
+            finsight.ingest.fixed-assets: Ingest DST-009 Fixed asset values by period
+            finsight.ingest.bank-statements: Ingest DST-010 Bank statement lines
+            finsight.ingest.budget-actual: Ingest DST-011 Budget versus actual by cost centre
+            finsight.ingest.inventory: Ingest DST-012 Inventory positions by plant and storage location
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: UUID generated per batch attempt set; retained 72 h (proposed). Same key and payload replays the original receipt; same key, different payload is 409 DUPLICATE_ENTRY.
+      schema: { type: string, format: uuid }
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      description: UUID lineage key, SAP document to FinSight record. Generated and echoed if absent.
+      schema: { type: string, format: uuid }
+  headers:
+    RateLimitLimit: { description: 'Requests allowed per minute for this tenant and endpoint.', schema: { type: integer, example: 120 } }
+    RateLimitRemaining: { description: 'Requests remaining in the current minute window.', schema: { type: integer, example: 118 } }
+    RateLimitReset: { description: 'Epoch seconds when the rate-limit window resets.', schema: { type: integer, example: 1765936800 } }
+    CorrelationId: { description: 'Lineage key for this request, echoed for audit tracing.', schema: { type: string, format: uuid } }
+    IdempotentReplay: { description: 'True when this 202 is a replay of an earlier batch with the same Idempotency-Key.', schema: { type: boolean, example: false } }
+    RetryAfter: { description: 'Seconds to wait before retrying (429, 503 maintenance).', schema: { type: integer, example: 60 } }
+  responses:
+    BadRequest:
+      description: Invalid request, date format or currency code (INVALID_REQUEST, INVALID_DATE_FORMAT, INVALID_CURRENCY_CODE).
+      content: { application/json: { schema: { $ref: '#/components/schemas/FinSightError' } } }
+    Unauthorized:
+      description: Missing, expired or invalid token (TOKEN_EXPIRED, INVALID_TOKEN). Refresh once, then re-authenticate.
+      content: { application/json: { schema: { $ref: '#/components/schemas/FinSightError' } } }
+    Forbidden:
+      description: Token lacks the domain scope, or tenant is locked (INSUFFICIENT_SCOPE, TENANT_LOCKED).
+      content: { application/json: { schema: { $ref: '#/components/schemas/FinSightError' } } }
+    NotFound:
+      description: Referenced tenant or batch not found (RESOURCE_NOT_FOUND).
+      content: { application/json: { schema: { $ref: '#/components/schemas/FinSightError' } } }
+    Conflict:
+      description: Duplicate entry, idempotency-key reuse with different payload, or concurrent modification of the same natural key (DUPLICATE_ENTRY, CONCURRENT_MODIFICATION).
+      content: { application/json: { schema: { $ref: '#/components/schemas/FinSightError' } } }
+    Unprocessable:
+      description: Business rule or referential integrity violation, e.g. unknown cost centre (BUSINESS_RULE_VIOLATION, REFERENTIAL_INTEGRITY). Per-record detail in details[].
+      content: { application/json: { schema: { $ref: '#/components/schemas/FinSightError' } } }
+    TooManyRequests:
+      description: Rate limit exceeded (RATE_LIMITED). Wait Retry-After seconds; do not retry sooner.
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+        X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+        X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+        X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+      content: { application/json: { schema: { $ref: '#/components/schemas/FinSightError' } } }
+    InternalError:
+      description: FinSight internal error (INTERNAL_ERROR). Retryable with backoff (D4).
+      content: { application/json: { schema: { $ref: '#/components/schemas/FinSightError' } } }
+    ServiceUnavailable:
+      description: FinSight unavailable or in maintenance, first Sunday 02:00-06:00 IST (SERVICE_UNAVAILABLE).
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content: { application/json: { schema: { $ref: '#/components/schemas/FinSightError' } } }
+    GatewayTimeout:
+      description: Ingestion gateway timeout (GATEWAY_TIMEOUT). Retry with the same Idempotency-Key; the batch may already be accepted.
+      content: { application/json: { schema: { $ref: '#/components/schemas/FinSightError' } } }
+  callbacks:
+    BatchStatus:
+      '{$request.body#/webhook_url}':
+        post:
+          operationId: batchStatusWebhook
+          summary: Webhook callback for final batch outcome
+          description: |
+            FinSight POSTs the final outcome to the batch webhook_url (or the
+            registered tenant default when omitted). Events: batch.completed,
+            batch.partially_rejected, batch.failed. Signed with HMAC-SHA256 in
+            X-FinSight-Signature over timestamp + raw body; receiver verifies,
+            checks X-FinSight-Timestamp freshness (5 min), returns 2xx within
+            5 s. Non-2xx is retried with backoff (proposed: 1m, 5m, 30m, 2h,
+            12h, then dead-lettered for operator replay, D4).
+          parameters:
+            - { name: X-FinSight-Signature, in: header, required: true, description: 'sha256=<hex HMAC of timestamp + "." + raw body, tenant webhook secret>', schema: { type: string } }
+            - { name: X-FinSight-Timestamp, in: header, required: true, description: 'Epoch seconds when the webhook was sent; reject if older than 5 minutes.', schema: { type: integer } }
+            - { name: X-FinSight-Event-Id, in: header, required: true, description: 'Unique event UUID; receiver deduplicates on it (at-least-once delivery).', schema: { type: string, format: uuid } }
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema: { $ref: '#/components/schemas/WebhookEvent' }
+                example:
+                  event_id: 7a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                  event_type: batch.partially_rejected
+                  batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e01
+                  domain: DST-001
+                  correlation_id: 9c1e7a2b-4d5f-4a6b-8c7d-2e3f4a5b6c7d
+                  accepted_count: 498
+                  rejected_count: 2
+                  rejected_records:
+                    - { lineage_ref: 'SAP:SRC-001:MC01:example-x', code: REFERENTIAL_INTEGRITY, field: cost_centre_id, issue: Unknown cost centre CC-PL01-999. }
+                  occurred_at: '2026-12-17T06:06:12+05:30'
+          responses:
+            '200': { description: Webhook received and verified. }
+            '410': { description: Webhook endpoint permanently gone; FinSight stops retrying this URL. }
+  schemas:
+    FinSightError:
+      type: object
+      description: Single error shape for all destination endpoints; codes are the FinSight codes from brief Appendix B.
+      required: [code, message, correlation_id, retryable]
+      properties:
+        code:
+          type: string
+          description: Machine-readable error code; recommended action per code is in D2 section 7, retry policy in D4 (Day 8).
+          enum: [INVALID_REQUEST, INVALID_DATE_FORMAT, INVALID_CURRENCY_CODE, TOKEN_EXPIRED,
+            INVALID_TOKEN, INSUFFICIENT_SCOPE, TENANT_LOCKED, RESOURCE_NOT_FOUND,
+            DUPLICATE_ENTRY, CONCURRENT_MODIFICATION, BUSINESS_RULE_VIOLATION,
+            REFERENTIAL_INTEGRITY, RATE_LIMITED, INTERNAL_ERROR, SERVICE_UNAVAILABLE,
+            GATEWAY_TIMEOUT]
+        message: { type: string, example: 'cost_centre_id CC-PL01-999 does not exist for company MC01.' }
+        correlation_id: { type: string, format: uuid }
+        retryable: { type: boolean, description: Whether the caller may retry unchanged after Retry-After/backoff. }
+        details:
+          type: array
+          description: Field-level detail for 400/422 responses, one entry per rejected field.
+          items:
+            type: object
+            required: [field, issue]
+            properties:
+              field: { type: string, example: currency }
+              issue: { type: string, example: 'INR is expected; got IN.' }
+    DecimalAmount:
+      type: string
+      description: Decimal amount as string, never a JSON number, so paise precision survives every hop. Negative for credit where the domain signs amounts.
+      pattern: '^-?\d+\.\d{2}$'
+      example: '125000.00'
+    DecimalQuantity:
+      type: string
+      description: Quantity as decimal string with three places (SAP quantity precision), never a JSON number.
+      pattern: '^-?\d+\.\d{3}$'
+      example: '45210.000'
+    IngestReceipt:
+      type: object
+      description: Acceptance receipt for an asynchronous batch load; final outcome by webhook.
+      required: [batch_id, domain, status, record_count, correlation_id, received_at]
+      properties:
+        batch_id: { type: string, format: uuid }
+        domain: { type: string, pattern: '^DST-0(0[1-9]|1[0-2])$', example: DST-001 }
+        status: { type: string, enum: [accepted, duplicate], description: duplicate when the Idempotency-Key replayed an earlier batch. }
+        record_count: { type: integer, minimum: 1, maximum: 1000 }
+        correlation_id: { type: string, format: uuid }
+        received_at: { type: string, format: date-time }
+    RejectedRecord:
+      type: object
+      required: [lineage_ref, code, issue]
+      properties:
+        lineage_ref: { type: string }
+        code: { type: string, enum: [INVALID_REQUEST, INVALID_DATE_FORMAT, INVALID_CURRENCY_CODE, DUPLICATE_ENTRY, BUSINESS_RULE_VIOLATION, REFERENTIAL_INTEGRITY] }
+        field: { type: string, nullable: true }
+        issue: { type: string }
+    WebhookEvent:
+      type: object
+      required: [event_id, event_type, batch_id, domain, correlation_id, accepted_count, rejected_count, occurred_at]
+      properties:
+        event_id: { type: string, format: uuid }
+        event_type: { type: string, enum: [batch.completed, batch.partially_rejected, batch.failed] }
+        batch_id: { type: string, format: uuid }
+        domain: { type: string, pattern: '^DST-0(0[1-9]|1[0-2])$' }
+        correlation_id: { type: string, format: uuid }
+        accepted_count: { type: integer, minimum: 0 }
+        rejected_count: { type: integer, minimum: 0 }
+        rejected_records:
+          type: array
+          description: Present on batch.partially_rejected; capped at 100 entries, full list via reconciliation report (D5).
+          maxItems: 100
+          items: { $ref: '#/components/schemas/RejectedRecord' }
+        occurred_at: { type: string, format: date-time }
+    GeneralLedgerRecord:
+      type: object
+      description: 'Transformed General Ledger journal entries record. Upsert natural key: company_code + source_document_number + fiscal_year + source_line_item.'
+      required: [lineage_ref, company_code, source_document_number, fiscal_year, source_line_item, posting_date, gl_account, debit_credit, amount_local_currency, local_currency]
+      properties:
+        lineage_ref: { type: string, description: 'Audit lineage key back to the SAP source record (constraint C7)' }
+        company_code: { type: string, enum: [MC01, MC02, MC03] }
+        source_document_number: { type: string }
+        fiscal_year: { type: string, pattern: '^\d{4}$' }
+        source_line_item: { type: string }
+        posting_date: { type: string, format: date }
+        gl_account: { type: string }
+        debit_credit: { type: string, enum: [debit, credit] }
+        amount_local_currency: { $ref: '#/components/schemas/DecimalAmount' }
+        local_currency: { type: string, pattern: '^[A-Z]{3}$', description: ISO 4217 currency code }
+        amount_transaction_currency: { $ref: '#/components/schemas/DecimalAmount' }
+        transaction_currency: { type: string, pattern: '^[A-Z]{3}$', description: ISO 4217 currency code }
+        cost_centre_id: { type: string, nullable: true }
+        profit_centre_id: { type: string, nullable: true }
+        reference_document: { type: string, nullable: true }
+    GeneralLedgerRecordBatch:
+      type: object
+      description: Idempotent ingest batch for DST-001; records upsert on the natural key, unchanged replays are no-ops.
+      required: [batch_id, source_run_id, records]
+      properties:
+        batch_id: { type: string, format: uuid, description: 'Caller-generated batch identity, echoed in receipt and webhook.' }
+        source_run_id: { type: string, description: SAP extraction run this batch came from (source extraction.run_id). }
+        webhook_url: { type: string, format: uri, nullable: true, description: 'Callback for final outcome; omit to use the registered tenant default.' }
+        records: { type: array, minItems: 1, maxItems: 1000, items: { $ref: '#/components/schemas/GeneralLedgerRecord' } }
+    AccountsPayableRecord:
+      type: object
+      description: 'Transformed Accounts Payable open items record. Upsert natural key: company_code + vendor_id + source_document_number + fiscal_year + source_line_item.'
+      required: [lineage_ref, company_code, vendor_id, source_document_number, fiscal_year, source_line_item, posting_date, net_due_date, amount, currency]
+      properties:
+        lineage_ref: { type: string, description: 'Audit lineage key back to the SAP source record (constraint C7)' }
+        company_code: { type: string, enum: [MC01, MC02, MC03] }
+        vendor_id: { type: string }
+        vendor_name: { type: string, nullable: true }
+        source_document_number: { type: string }
+        fiscal_year: { type: string, pattern: '^\d{4}$' }
+        source_line_item: { type: string }
+        posting_date: { type: string, format: date }
+        net_due_date: { type: string, format: date }
+        payment_terms: { type: string, nullable: true }
+        amount: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: ISO 4217 currency code }
+        cgst_amount: { $ref: '#/components/schemas/DecimalAmount' }
+        sgst_amount: { $ref: '#/components/schemas/DecimalAmount' }
+        igst_amount: { $ref: '#/components/schemas/DecimalAmount' }
+        reference_document: { type: string, nullable: true }
+    AccountsPayableRecordBatch:
+      type: object
+      description: Idempotent ingest batch for DST-002; records upsert on the natural key, unchanged replays are no-ops.
+      required: [batch_id, source_run_id, records]
+      properties:
+        batch_id: { type: string, format: uuid, description: 'Caller-generated batch identity, echoed in receipt and webhook.' }
+        source_run_id: { type: string, description: SAP extraction run this batch came from (source extraction.run_id). }
+        webhook_url: { type: string, format: uri, nullable: true, description: 'Callback for final outcome; omit to use the registered tenant default.' }
+        records: { type: array, minItems: 1, maxItems: 1000, items: { $ref: '#/components/schemas/AccountsPayableRecord' } }
+    AccountsReceivableRecord:
+      type: object
+      description: 'Transformed Accounts Receivable open items record. Upsert natural key: company_code + customer_id + source_document_number + fiscal_year + source_line_item.'
+      required: [lineage_ref, company_code, customer_id, source_document_number, fiscal_year, source_line_item, posting_date, net_due_date, amount, currency]
+      properties:
+        lineage_ref: { type: string, description: 'Audit lineage key back to the SAP source record (constraint C7)' }
+        company_code: { type: string, enum: [MC01, MC02, MC03] }
+        customer_id: { type: string }
+        customer_name: { type: string, nullable: true }
+        source_document_number: { type: string }
+        fiscal_year: { type: string, pattern: '^\d{4}$' }
+        source_line_item: { type: string }
+        posting_date: { type: string, format: date }
+        net_due_date: { type: string, format: date }
+        amount: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: ISO 4217 currency code }
+        dunning_level: { type: integer, minimum: 0, nullable: true }
+        cgst_amount: { $ref: '#/components/schemas/DecimalAmount' }
+        sgst_amount: { $ref: '#/components/schemas/DecimalAmount' }
+        igst_amount: { $ref: '#/components/schemas/DecimalAmount' }
+        reference_document: { type: string, nullable: true }
+    AccountsReceivableRecordBatch:
+      type: object
+      description: Idempotent ingest batch for DST-003; records upsert on the natural key, unchanged replays are no-ops.
+      required: [batch_id, source_run_id, records]
+      properties:
+        batch_id: { type: string, format: uuid, description: 'Caller-generated batch identity, echoed in receipt and webhook.' }
+        source_run_id: { type: string, description: SAP extraction run this batch came from (source extraction.run_id). }
+        webhook_url: { type: string, format: uri, nullable: true, description: 'Callback for final outcome; omit to use the registered tenant default.' }
+        records: { type: array, minItems: 1, maxItems: 1000, items: { $ref: '#/components/schemas/AccountsReceivableRecord' } }
