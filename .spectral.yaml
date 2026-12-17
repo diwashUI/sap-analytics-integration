@@ -1,0 +1,11 @@
+# Spectral ruleset for the D2 OpenAPI specifications (Day 5).
+# Strictest bundled OpenAPI ruleset; zero errors required (brief API Artisan
+# criterion). Three documentation warnings are turned off deliberately:
+# these are internal, client-confidential specifications, so there is no
+# public licence to link and no public contact URL/email to publish.
+# Contact name (the FDE author) is still present in each spec.
+extends: [[spectral:oas, all]]
+rules:
+  info-license: off
+  license-url: off
+  contact-properties: off

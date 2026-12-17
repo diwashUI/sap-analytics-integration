@@ -9,26 +9,27 @@ info:
     (ODP delta via CDS view, OData via SAP Gateway, RFC/BAPI, IDoc/file trigger);
     consumers see one pagination, delta and error model. Read-only: nothing here
     writes to SAP. Design narrative, assumptions and open questions:
-    docs/API_Source_Endpoints_v1.md. Destination endpoints (DST-001..012) join
-    this specification on Day 5 to complete deliverable D2.
+    docs/API_Source_Endpoints_v1.md. Destination endpoints DST-001..012 are in
+    api-specs/API_FinSight_Destination_v1.yaml; together they complete D2
+    (docs/D2_API_Specification_v1.md).
   contact:
     name: Diwash Shrestha (Forward Deployed Engineer)
 servers:
   - url: https://sap-connector.meridian.internal
     description: SAP Connector inside the integration VPC (placeholder host, Day 12 runbook fixes DNS)
 tags:
-  - name: General Ledger
-  - name: Accounts Payable
-  - name: Accounts Receivable
-  - name: Cost Centre
-  - name: Profit Centre
-  - name: Material Ledger
-  - name: Purchase Orders
-  - name: Sales Orders
-  - name: Fixed Assets
-  - name: Bank Statements
-  - name: Budget Actual
-  - name: Inventory
+  - { name: Accounts Payable, description: 'SRC-002 source domain' }
+  - { name: Accounts Receivable, description: 'SRC-003 source domain' }
+  - { name: Bank Statements, description: 'SRC-010 source domain' }
+  - { name: Budget Actual, description: 'SRC-011 source domain' }
+  - { name: Cost Centre, description: 'SRC-004 source domain' }
+  - { name: Fixed Assets, description: 'SRC-009 source domain' }
+  - { name: General Ledger, description: 'SRC-001 source domain' }
+  - { name: Inventory, description: 'SRC-012 source domain' }
+  - { name: Material Ledger, description: 'SRC-006 source domain' }
+  - { name: Profit Centre, description: 'SRC-005 source domain' }
+  - { name: Purchase Orders, description: 'SRC-007 source domain' }
+  - { name: Sales Orders, description: 'SRC-008 source domain' }
 security:
   - azureAdClientCredentials: []
 paths:
@@ -102,6 +103,8 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -176,6 +179,8 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -250,6 +255,8 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -318,6 +325,8 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -386,6 +395,8 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -457,6 +468,8 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -531,6 +544,8 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -605,6 +620,8 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -678,6 +695,8 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -751,6 +770,8 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -820,6 +841,8 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -889,6 +912,8 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -904,7 +929,7 @@ components:
         the app registration is confirmed (open question, source API doc section 8).
       flows:
         clientCredentials:
-          tokenUrl: https://login.microsoftonline.com/{tenant-id}/oauth2/v2.0/token
+          tokenUrl: https://login.microsoftonline.com/common/oauth2/v2.0/token  # replace 'common' with the Meridian tenant id once confirmed
           scopes:
             sap.extract.general-ledger: Read SRC-001 General Ledger entries
             sap.extract.accounts-payable: Read SRC-002 Accounts Payable items
@@ -1104,7 +1129,7 @@ components:
         amountLocalCurrency:
           description: HSL, signed decimal string
           allOf: [{ $ref: '#/components/schemas/DecimalAmount' }]
-        localCurrency: { type: string, pattern: '^[A-Z]{3}$', description: RHCUR, ISO 4217 }
+        localCurrency: { type: string, pattern: '^[A-Z]{3}$', description: 'RHCUR, ISO 4217' }
         amountTransactionCurrency:
           description: TSL, signed decimal string
           allOf: [{ $ref: '#/components/schemas/DecimalAmount' }]
@@ -1145,7 +1170,7 @@ components:
         cgstAmount: { $ref: '#/components/schemas/DecimalAmount' }
         sgstAmount: { $ref: '#/components/schemas/DecimalAmount' }
         igstAmount: { $ref: '#/components/schemas/DecimalAmount' }
-        referenceDocument: { type: string, nullable: true, description: XBLNR, vendor invoice/GST reference }
+        referenceDocument: { type: string, nullable: true, description: 'XBLNR, vendor invoice/GST reference' }
     AccountsPayablePage:
       type: object
       required: [data, pagination, extraction]
@@ -1199,7 +1224,7 @@ components:
         costElement: { type: string, description: KSTAR }
         actualAmount: { $ref: '#/components/schemas/DecimalAmount' }
         currency: { type: string, pattern: '^[A-Z]{3}$', description: Controlling area currency }
-        hierarchyNode: { type: string, nullable: true, description: SETNODE set name, daily hierarchy refresh }
+        hierarchyNode: { type: string, nullable: true, description: 'SETNODE set name, daily hierarchy refresh' }
         validFrom: { type: string, format: date, nullable: true, description: CSKS-DATAB }
     CostCentrePage:
       type: object
@@ -1224,7 +1249,7 @@ components:
         glAccount: { type: string, description: RACCT }
         amount: { $ref: '#/components/schemas/DecimalAmount' }
         currency: { type: string, pattern: '^[A-Z]{3}$' }
-        hierarchyNode: { type: string, nullable: true, description: SETNODE set name, daily hierarchy refresh }
+        hierarchyNode: { type: string, nullable: true, description: 'SETNODE set name, daily hierarchy refresh' }
     ProfitCentrePage:
       type: object
       required: [data, pagination, extraction]
@@ -1276,14 +1301,14 @@ components:
         vendor: { type: string, description: EKKO-LIFNR }
         purchasingOrganisation: { type: string, nullable: true, description: EKORG }
         plant: { type: string, enum: [PL01, PL02, PL03, PL04, PL05, PL06, PL07], description: EKPO-WERKS }
-        material: { type: string, nullable: true, description: EKPO-MATNR, null for text items }
+        material: { type: string, nullable: true, description: 'EKPO-MATNR, null for text items' }
         documentDate: { type: string, format: date, description: EKKO-BEDAT }
         orderQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
         orderUnit: { type: string, description: EKPO-MEINS }
         netPrice: { $ref: '#/components/schemas/DecimalAmount' }
         netValue: { $ref: '#/components/schemas/DecimalAmount' }
         currency: { type: string, pattern: '^[A-Z]{3}$', description: EKKO-WAERS }
-        deliveryDate: { type: string, format: date, nullable: true, description: EKET-EINDT, earliest open schedule line }
+        deliveryDate: { type: string, format: date, nullable: true, description: 'EKET-EINDT, earliest open schedule line' }
         deliveredQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
         invoicedQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
     PurchaseOrderPage:
@@ -1370,7 +1395,7 @@ components:
         businessTransactionCode: { type: string, nullable: true, description: External transaction code from bank file }
         reference: { type: string, nullable: true, description: FEBEP-CHECT or payment reference }
         payeePayerName: { type: string, nullable: true }
-        clearingDocument: { type: string, nullable: true, description: SAP document cleared by this line, if posted }
+        clearingDocument: { type: string, nullable: true, description: 'SAP document cleared by this line, if posted' }
     BankStatementPage:
       type: object
       required: [data, pagination, extraction]
@@ -1412,7 +1437,7 @@ components:
         plant: { type: string, enum: [PL01, PL02, PL03, PL04, PL05, PL06, PL07], description: WERKS }
         storageLocation: { type: string, description: LGORT }
         material: { type: string, description: MATNR }
-        batch: { type: string, nullable: true, description: CHARG, null if not batch-managed }
+        batch: { type: string, nullable: true, description: 'CHARG, null if not batch-managed' }
         unrestrictedQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
         qualityInspectionQuantity: { $ref: '#/components/schemas/DecimalQuantity' }
         blockedQuantity: { $ref: '#/components/schemas/DecimalQuantity' }

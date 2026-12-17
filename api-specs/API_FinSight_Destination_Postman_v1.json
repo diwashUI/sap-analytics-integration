@@ -1,0 +1,203 @@
+{
+  "info": {
+    "name": "FinSight Destination Ingestion API (DST-001..012)",
+    "description": "Day 5 destination endpoints for Project 1B (D2). Set baseUrl and an OAuth accessToken carrying the per-domain finsight.ingest.* scope before sending. Each request is an idempotent batch upsert; generate a fresh Idempotency-Key per batch and reuse it only when retrying the same batch. Generated from API_FinSight_Destination_v1.yaml; regenerate if the YAML changes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+  "event": [{
+    "listen": "test",
+    "script": { "type": "text/javascript", "exec": [
+      "pm.test('status is 202 or a documented ingestion error', function () {",
+      "  pm.expect(pm.response.code).to.be.oneOf([202, 400, 401, 403, 404, 409, 422, 429, 500, 503, 504]);",
+      "});",
+      "pm.test('rate limit headers present on 202', function () {",
+      "  if (pm.response.code === 202) { pm.response.to.have.header('X-RateLimit-Limit'); }",
+      "});"
+    ] }
+  }],
+  "variable": [
+    {"key": "baseUrl", "value": "https://finsight.meridian.internal"},
+    {"key": "accessToken", "value": ""}
+  ],
+  "item": [
+    {
+      "name": "DST-001..006 Core Finance",
+      "item": [
+        {
+          "name": "DST-001 Ingest General Ledger journal entries (mirrors SRC-001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{$guid}}"},
+              {"key": "X-Correlation-Id", "value": "{{$guid}}"}
+            ],
+            "url": {"raw": "{{baseUrl}}/v1/destination/general-ledger-entries", "host": ["{{baseUrl}}"], "path": ["v1", "destination", "general-ledger-entries"]},
+            "description": "Scope required: finsight.ingest.general-ledger. Replay with the same Idempotency-Key and body returns the original 202 receipt; final outcome arrives at webhook_url.",
+            "body": {"mode": "raw", "raw": "{\"batch_id\": \"3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e01\", \"source_run_id\": \"run-2026-12-16-0600-dst01\", \"webhook_url\": \"https://integration.meridian.internal/webhooks/finsight\", \"records\": [{\"lineage_ref\": \"SAP:SRC-001:MC01:example-001\", \"company_code\": \"MC01\", \"source_document_number\": \"1000001234\", \"fiscal_year\": \"2026\", \"source_line_item\": \"001\", \"posting_date\": \"2026-12-15\", \"gl_account\": \"400100\", \"debit_credit\": \"credit\", \"amount_local_currency\": \"-125000.00\", \"local_currency\": \"INR\", \"amount_transaction_currency\": \"-125000.00\", \"transaction_currency\": \"INR\", \"cost_centre_id\": \"CC-PL01-100\", \"profit_centre_id\": \"PC-AUTO\", \"reference_document\": \"INV-2026-8841\"}]}", "options": {"raw": {"language": "json"}}}
+          }
+        },
+        {
+          "name": "DST-002 Ingest Accounts Payable open items (mirrors SRC-002)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{$guid}}"},
+              {"key": "X-Correlation-Id", "value": "{{$guid}}"}
+            ],
+            "url": {"raw": "{{baseUrl}}/v1/destination/accounts-payable-items", "host": ["{{baseUrl}}"], "path": ["v1", "destination", "accounts-payable-items"]},
+            "description": "Scope required: finsight.ingest.accounts-payable. Replay with the same Idempotency-Key and body returns the original 202 receipt; final outcome arrives at webhook_url.",
+            "body": {"mode": "raw", "raw": "{\"batch_id\": \"3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e02\", \"source_run_id\": \"run-2026-12-16-0600-dst02\", \"webhook_url\": \"https://integration.meridian.internal/webhooks/finsight\", \"records\": [{\"lineage_ref\": \"SAP:SRC-002:MC01:example-002\", \"company_code\": \"MC01\", \"vendor_id\": \"100045\", \"vendor_name\": \"Shree Steel Traders\", \"source_document_number\": \"1900002210\", \"fiscal_year\": \"2026\", \"source_line_item\": \"001\", \"posting_date\": \"2026-12-10\", \"net_due_date\": \"2027-01-09\", \"payment_terms\": \"Z030\", \"amount\": \"-472000.00\", \"currency\": \"INR\", \"cgst_amount\": \"36000.00\", \"sgst_amount\": \"36000.00\", \"igst_amount\": \"0.00\", \"reference_document\": \"GSTIN27AAKCS1234F1Z5\"}]}", "options": {"raw": {"language": "json"}}}
+          }
+        },
+        {
+          "name": "DST-003 Ingest Accounts Receivable open items (mirrors SRC-003)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{$guid}}"},
+              {"key": "X-Correlation-Id", "value": "{{$guid}}"}
+            ],
+            "url": {"raw": "{{baseUrl}}/v1/destination/accounts-receivable-items", "host": ["{{baseUrl}}"], "path": ["v1", "destination", "accounts-receivable-items"]},
+            "description": "Scope required: finsight.ingest.accounts-receivable. Replay with the same Idempotency-Key and body returns the original 202 receipt; final outcome arrives at webhook_url.",
+            "body": {"mode": "raw", "raw": "{\"batch_id\": \"3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e03\", \"source_run_id\": \"run-2026-12-16-0600-dst03\", \"webhook_url\": \"https://integration.meridian.internal/webhooks/finsight\", \"records\": [{\"lineage_ref\": \"SAP:SRC-003:MC01:example-003\", \"company_code\": \"MC03\", \"customer_id\": \"200118\", \"customer_name\": \"Kaveri Auto Systems\", \"source_document_number\": \"1400007781\", \"fiscal_year\": \"2026\", \"source_line_item\": \"001\", \"posting_date\": \"2026-11-28\", \"net_due_date\": \"2026-12-28\", \"amount\": \"918000.00\", \"currency\": \"INR\", \"dunning_level\": 1, \"cgst_amount\": \"0.00\", \"sgst_amount\": \"0.00\", \"igst_amount\": \"140000.00\", \"reference_document\": \"INV-2026-8841\"}]}", "options": {"raw": {"language": "json"}}}
+          }
+        },
+        {
+          "name": "DST-004 Ingest Cost Centre period postings (mirrors SRC-004)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{$guid}}"},
+              {"key": "X-Correlation-Id", "value": "{{$guid}}"}
+            ],
+            "url": {"raw": "{{baseUrl}}/v1/destination/cost-centre-postings", "host": ["{{baseUrl}}"], "path": ["v1", "destination", "cost-centre-postings"]},
+            "description": "Scope required: finsight.ingest.cost-centre. Replay with the same Idempotency-Key and body returns the original 202 receipt; final outcome arrives at webhook_url.",
+            "body": {"mode": "raw", "raw": "{\"batch_id\": \"3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e04\", \"source_run_id\": \"run-2026-12-16-0600-dst04\", \"webhook_url\": \"https://integration.meridian.internal/webhooks/finsight\", \"records\": [{\"lineage_ref\": \"SAP:SRC-004:MC01:example-004\", \"controlling_area\": \"MC00\", \"cost_centre_id\": \"CC-PL01-100\", \"cost_centre_name\": \"Pune Engine Machining\", \"company_code\": \"MC01\", \"fiscal_year\": \"2026\", \"fiscal_period\": \"009\", \"cost_element\": \"610100\", \"actual_amount\": \"1845000.00\", \"currency\": \"INR\", \"hierarchy_node\": \"MC01-PROD-PUNE\"}]}", "options": {"raw": {"language": "json"}}}
+          }
+        },
+        {
+          "name": "DST-005 Ingest Profit Centre period postings (mirrors SRC-005)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{$guid}}"},
+              {"key": "X-Correlation-Id", "value": "{{$guid}}"}
+            ],
+            "url": {"raw": "{{baseUrl}}/v1/destination/profit-centre-postings", "host": ["{{baseUrl}}"], "path": ["v1", "destination", "profit-centre-postings"]},
+            "description": "Scope required: finsight.ingest.profit-centre. Replay with the same Idempotency-Key and body returns the original 202 receipt; final outcome arrives at webhook_url.",
+            "body": {"mode": "raw", "raw": "{\"batch_id\": \"3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e05\", \"source_run_id\": \"run-2026-12-16-0600-dst05\", \"webhook_url\": \"https://integration.meridian.internal/webhooks/finsight\", \"records\": [{\"lineage_ref\": \"SAP:SRC-005:MC01:example-005\", \"controlling_area\": \"MC00\", \"profit_centre_id\": \"PC-AUTO\", \"profit_centre_name\": \"Automotive Components\", \"segment\": \"SEG-AUTO\", \"company_code\": \"MC01\", \"fiscal_year\": \"2026\", \"fiscal_period\": \"009\", \"gl_account\": \"400100\", \"amount\": \"-9640000.00\", \"currency\": \"INR\", \"hierarchy_node\": \"MC-GROUP-AUTO\"}]}", "options": {"raw": {"language": "json"}}}
+          }
+        },
+        {
+          "name": "DST-006 Ingest Material Ledger valuation entries (mirrors SRC-006)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{$guid}}"},
+              {"key": "X-Correlation-Id", "value": "{{$guid}}"}
+            ],
+            "url": {"raw": "{{baseUrl}}/v1/destination/material-ledger-entries", "host": ["{{baseUrl}}"], "path": ["v1", "destination", "material-ledger-entries"]},
+            "description": "Scope required: finsight.ingest.material-ledger. Replay with the same Idempotency-Key and body returns the original 202 receipt; final outcome arrives at webhook_url.",
+            "body": {"mode": "raw", "raw": "{\"batch_id\": \"3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e06\", \"source_run_id\": \"run-2026-12-16-0600-dst06\", \"webhook_url\": \"https://integration.meridian.internal/webhooks/finsight\", \"records\": [{\"lineage_ref\": \"SAP:SRC-006:MC01:example-006\", \"company_code\": \"MC01\", \"plant\": \"PL01\", \"material_id\": \"RM-STEEL-4140\", \"fiscal_year\": \"2026\", \"fiscal_period\": \"009\", \"standard_price\": \"612.50\", \"moving_average_price\": \"618.75\", \"stock_quantity\": \"45210.000\", \"stock_unit\": \"KG\", \"stock_value\": \"27973687.50\", \"price_difference_amount\": \"282562.50\", \"currency\": \"INR\"}]}", "options": {"raw": {"language": "json"}}}
+          }
+        }
+      ]
+    },
+    {
+      "name": "DST-007..012 Operations",
+      "item": [
+        {
+          "name": "DST-007 Ingest Purchase order items (mirrors SRC-007)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{$guid}}"},
+              {"key": "X-Correlation-Id", "value": "{{$guid}}"}
+            ],
+            "url": {"raw": "{{baseUrl}}/v1/destination/purchase-orders", "host": ["{{baseUrl}}"], "path": ["v1", "destination", "purchase-orders"]},
+            "description": "Scope required: finsight.ingest.purchase-orders. Replay with the same Idempotency-Key and body returns the original 202 receipt; final outcome arrives at webhook_url.",
+            "body": {"mode": "raw", "raw": "{\"batch_id\": \"3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e07\", \"source_run_id\": \"run-2026-12-16-0600-dst07\", \"webhook_url\": \"https://integration.meridian.internal/webhooks/finsight\", \"records\": [{\"lineage_ref\": \"SAP:SRC-007:MC01:example-007\", \"company_code\": \"MC01\", \"purchase_order\": \"4500012345\", \"item\": \"00010\", \"vendor_id\": \"100045\", \"plant\": \"PL01\", \"material_id\": \"RM-STEEL-4140\", \"document_date\": \"2026-12-08\", \"order_quantity\": \"20000.000\", \"order_unit\": \"KG\", \"net_value\": \"12250000.00\", \"currency\": \"INR\", \"delivery_date\": \"2026-12-20\", \"delivered_quantity\": \"8500.000\", \"invoiced_quantity\": \"8500.000\"}]}", "options": {"raw": {"language": "json"}}}
+          }
+        },
+        {
+          "name": "DST-008 Ingest Sales order items (mirrors SRC-008)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{$guid}}"},
+              {"key": "X-Correlation-Id", "value": "{{$guid}}"}
+            ],
+            "url": {"raw": "{{baseUrl}}/v1/destination/sales-orders", "host": ["{{baseUrl}}"], "path": ["v1", "destination", "sales-orders"]},
+            "description": "Scope required: finsight.ingest.sales-orders. Replay with the same Idempotency-Key and body returns the original 202 receipt; final outcome arrives at webhook_url.",
+            "body": {"mode": "raw", "raw": "{\"batch_id\": \"3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e08\", \"source_run_id\": \"run-2026-12-16-0600-dst08\", \"webhook_url\": \"https://integration.meridian.internal/webhooks/finsight\", \"records\": [{\"lineage_ref\": \"SAP:SRC-008:MC01:example-008\", \"company_code\": \"MC03\", \"sales_order\": \"0000012345\", \"item\": \"000010\", \"customer_id\": \"200118\", \"plant\": \"PL06\", \"material_id\": \"FG-ECU-220\", \"order_date\": \"2026-12-12\", \"order_quantity\": \"1200.000\", \"sales_unit\": \"EA\", \"net_value\": \"778000.00\", \"currency\": \"INR\", \"requested_delivery_date\": \"2026-12-22\", \"confirmed_quantity\": \"1200.000\", \"cgst_amount\": \"0.00\", \"sgst_amount\": \"0.00\", \"igst_amount\": \"140000.00\"}]}", "options": {"raw": {"language": "json"}}}
+          }
+        },
+        {
+          "name": "DST-009 Ingest Fixed asset values by period (mirrors SRC-009)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{$guid}}"},
+              {"key": "X-Correlation-Id", "value": "{{$guid}}"}
+            ],
+            "url": {"raw": "{{baseUrl}}/v1/destination/fixed-assets", "host": ["{{baseUrl}}"], "path": ["v1", "destination", "fixed-assets"]},
+            "description": "Scope required: finsight.ingest.fixed-assets. Replay with the same Idempotency-Key and body returns the original 202 receipt; final outcome arrives at webhook_url.",
+            "body": {"mode": "raw", "raw": "{\"batch_id\": \"3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e09\", \"source_run_id\": \"run-2026-12-16-0600-dst09\", \"webhook_url\": \"https://integration.meridian.internal/webhooks/finsight\", \"records\": [{\"lineage_ref\": \"SAP:SRC-009:MC01:example-009\", \"company_code\": \"MC01\", \"asset_number\": \"1000234\", \"asset_sub_number\": \"0000\", \"asset_class\": \"3000\", \"description\": \"CNC machining centre\", \"Pune line 3\": null, \"cost_centre_id\": \"CC-PL01-100\", \"depreciation_area\": \"01\", \"fiscal_year\": \"2026\", \"fiscal_period\": \"009\", \"acquisition_value\": \"48500000.00\", \"period_depreciation\": \"404166.67\", \"accumulated_depreciation\": \"12125000.00\", \"net_book_value\": \"36375000.00\", \"currency\": \"INR\"}]}", "options": {"raw": {"language": "json"}}}
+          }
+        },
+        {
+          "name": "DST-010 Ingest Bank statement lines (mirrors SRC-010)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{$guid}}"},
+              {"key": "X-Correlation-Id", "value": "{{$guid}}"}
+            ],
+            "url": {"raw": "{{baseUrl}}/v1/destination/bank-statement-lines", "host": ["{{baseUrl}}"], "path": ["v1", "destination", "bank-statement-lines"]},
+            "description": "Scope required: finsight.ingest.bank-statements. Replay with the same Idempotency-Key and body returns the original 202 receipt; final outcome arrives at webhook_url.",
+            "body": {"mode": "raw", "raw": "{\"batch_id\": \"3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e10\", \"source_run_id\": \"run-2026-12-16-0600-dst10\", \"webhook_url\": \"https://integration.meridian.internal/webhooks/finsight\", \"records\": [{\"lineage_ref\": \"SAP:SRC-010:MC01:example-010\", \"company_code\": \"MC01\", \"statement_id\": \"20261215-0042\", \"house_bank\": \"HDFC1\", \"account_id\": \"CURR1\", \"statement_date\": \"2026-12-15\", \"line_item\": \"0007\", \"value_date\": \"2026-12-15\", \"amount\": \"918000.00\", \"currency\": \"INR\", \"reference\": \"NEFT-KAVERI-8841\", \"payee_payer_name\": \"Kaveri Auto Systems\", \"clearing_document\": \"1400007781\"}]}", "options": {"raw": {"language": "json"}}}
+          }
+        },
+        {
+          "name": "DST-011 Ingest Budget versus actual by cost centre (mirrors SRC-011)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{$guid}}"},
+              {"key": "X-Correlation-Id", "value": "{{$guid}}"}
+            ],
+            "url": {"raw": "{{baseUrl}}/v1/destination/budget-actuals", "host": ["{{baseUrl}}"], "path": ["v1", "destination", "budget-actuals"]},
+            "description": "Scope required: finsight.ingest.budget-actual. Replay with the same Idempotency-Key and body returns the original 202 receipt; final outcome arrives at webhook_url.",
+            "body": {"mode": "raw", "raw": "{\"batch_id\": \"3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e11\", \"source_run_id\": \"run-2026-12-16-0600-dst11\", \"webhook_url\": \"https://integration.meridian.internal/webhooks/finsight\", \"records\": [{\"lineage_ref\": \"SAP:SRC-011:MC01:example-011\", \"controlling_area\": \"MC00\", \"company_code\": \"MC01\", \"cost_centre_id\": \"CC-PL01-100\", \"cost_element\": \"610100\", \"fiscal_year\": \"2026\", \"fiscal_period\": \"009\", \"plan_version\": \"001\", \"budget_amount\": \"1750000.00\", \"actual_amount\": \"1845000.00\", \"committed_amount\": \"96000.00\", \"currency\": \"INR\"}]}", "options": {"raw": {"language": "json"}}}
+          }
+        },
+        {
+          "name": "DST-012 Ingest Inventory positions by plant and storage location (mirrors SRC-012)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "{{$guid}}"},
+              {"key": "X-Correlation-Id", "value": "{{$guid}}"}
+            ],
+            "url": {"raw": "{{baseUrl}}/v1/destination/inventory-positions", "host": ["{{baseUrl}}"], "path": ["v1", "destination", "inventory-positions"]},
+            "description": "Scope required: finsight.ingest.inventory. Replay with the same Idempotency-Key and body returns the original 202 receipt; final outcome arrives at webhook_url.",
+            "body": {"mode": "raw", "raw": "{\"batch_id\": \"3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e12\", \"source_run_id\": \"run-2026-12-16-0600-dst12\", \"webhook_url\": \"https://integration.meridian.internal/webhooks/finsight\", \"records\": [{\"lineage_ref\": \"SAP:SRC-012:MC01:example-012\", \"company_code\": \"MC01\", \"plant\": \"PL01\", \"storage_location\": \"RM01\", \"material_id\": \"RM-STEEL-4140\", \"batch\": null, \"unrestricted_quantity\": \"39850.000\", \"quality_inspection_quantity\": \"4200.000\", \"blocked_quantity\": \"1160.000\", \"stock_unit\": \"KG\", \"stock_value\": \"27973687.50\", \"currency\": \"INR\", \"last_movement_date\": \"2026-12-15\"}]}", "options": {"raw": {"language": "json"}}}
+          }
+        }
+      ]
+    }
+  ]
+}
