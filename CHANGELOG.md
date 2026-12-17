@@ -89,3 +89,37 @@ Daily progress log for Project 1B. One entry per project day (Dec 13–27, 2026)
   responses and an example whose fields match its schema. Postman JSON
   parses with 12 GET requests. Spectral lint is Day 5, with the
   destination endpoints.
+
+## Day 5 — Dec 17, 2026: API Specification, Destination Endpoints (FinSight), D2 Complete
+
+- Specified all 12 destination endpoints DST-001..012 in
+  `api-specs/API_FinSight_Destination_v1.yaml` (OpenAPI 3.0.3): idempotent
+  batch upsert POSTs (1-1000 records, 202 receipt, per-record outcome by
+  webhook) mirroring the 12 source domains, with request/response schemas,
+  natural keys, lineage_ref on every record, and examples reusing Day 4
+  source values. Decision recorded in D2: the brief does not enumerate DST
+  domain names, so they mirror SRC-001..012 one-to-one.
+- Specified OAuth 2.0 (client credentials for the integration service,
+  authorization code with rotating refresh tokens for operator tooling,
+  one `finsight.ingest.*` scope per domain), rate limiting (120 req/min
+  per tenant per endpoint, X-RateLimit-* headers), idempotency
+  (Idempotency-Key required, 72 h retention, replay returns original
+  receipt), and HMAC-signed webhook callbacks (batch.completed /
+  partially_rejected / failed). Proposed values are labelled for platform
+  confirmation; nothing unstated in the brief is presented as fact.
+- Spectral lint (CLI 6.17.1, ruleset `.spectral.yaml` extending
+  spectral:oas all): first run found 9 errors and 18 warnings in the Day 4
+  source spec; all fixed (quoted flow descriptions, valid token URL,
+  alphabetical described tags, 404/422 documented on every source
+  operation). Final result zero errors and zero warnings on both specs,
+  recorded in `docs/API_Lint_Report_v1.md`. Three documentation warnings
+  (licence/contact URL) are disabled in the ruleset with justification.
+- Completed `docs/D2_API_Specification_v1.md` and added the destination
+  Postman collection (12 POST requests generated from the YAML).
+- Began the mapping specification structure only
+  (`mappings/MAP_Specification_Structure_v1.md`): template, ID
+  conventions, 10-domain plan (56 mappings), file layout; no mappings yet.
+- Verified: YAML parses, DST-001..012 in order, all $refs resolve, scopes
+  unique and defined, all examples validate against schemas (including
+  webhook), error enum matches brief Appendix B exactly, Postman JSON
+  parses with 12 requests.

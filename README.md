@@ -73,12 +73,16 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 4 of 15 (Dec 16, 2026): D2 source half specified, 12 SAP source
-endpoints SRC-001..012 in OpenAPI 3.0
-(`api-specs/API_SAP_Source_v1.yaml`) with Postman collection and source
-API design document (`docs/API_Source_Endpoints_v1.md`). Next: FinSight
-destination endpoints DST-001..012 and Spectral lint (Day 5). See
-[CHANGELOG.md](CHANGELOG.md) for daily progress.
+Day 5 of 15 (Dec 17, 2026): D2 complete. 12 SAP source endpoints
+SRC-001..012 (`api-specs/API_SAP_Source_v1.yaml`) and 12 FinSight
+destination endpoints DST-001..012
+(`api-specs/API_FinSight_Destination_v1.yaml`), both OpenAPI 3.0 with
+Postman collections, Spectral lint zero errors
+(`docs/API_Lint_Report_v1.md`), compiled in
+`docs/D2_API_Specification_v1.md`. Mapping specification structure begun
+(`mappings/MAP_Specification_Structure_v1.md`). Next: data transformation
+mappings domains 1-5 (Day 6). See [CHANGELOG.md](CHANGELOG.md) for daily
+progress.
 
 ## Sources and templates
 
