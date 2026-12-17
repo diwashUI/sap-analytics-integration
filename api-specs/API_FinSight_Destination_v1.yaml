@@ -358,6 +358,332 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
         '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/destination/purchase-orders:
+    post:
+      tags: [Purchase Orders]
+      operationId: ingestPurchaseOrders
+      summary: DST-007 Ingest Purchase order items (mirrors SRC-007)
+      description: |
+        Open purchase order items with delivered and invoiced quantities for commitment analytics. Upsert natural key: company_code + purchase_order + item. Batch of 1-1000 records,
+        Idempotency-Key required; replay with same key and payload returns the
+        original receipt, same key with different payload returns 409. Rate
+        limit 120 requests/minute per tenant (proposed, D2 section 6).
+      security:
+        - finSightOAuth: [finsight.ingest.purchase-orders]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PurchaseOrderRecordBatch' }
+            example:
+              batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e07
+              source_run_id: run-2026-12-16-0600-dst07
+              webhook_url: https://integration.meridian.internal/webhooks/finsight
+              records:
+                - { lineage_ref: SAP:SRC-007:MC01:example-007, company_code: MC01, purchase_order: '4500012345',
+                  item: '00010', vendor_id: '100045', plant: PL01, material_id: RM-STEEL-4140, document_date: '2026-12-08',
+                  order_quantity: '20000.000', order_unit: KG, net_value: '12250000.00', currency: INR,
+                  delivery_date: '2026-12-20', delivered_quantity: '8500.000', invoiced_quantity: '8500.000' }
+      callbacks:
+        batchStatus: { $ref: '#/components/callbacks/BatchStatus' }
+      responses:
+        '202':
+          description: Batch accepted for asynchronous load; per-record outcome by webhook. Idempotent replay returns the original receipt with Idempotent-Replay true.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Idempotent-Replay: { $ref: '#/components/headers/IdempotentReplay' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IngestReceipt' }
+              example: { batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e07, domain: DST-007, status: accepted, record_count: 500, correlation_id: 9c1e7a2b-4d5f-4a6b-8c7d-2e3f4a5b6c7d, received_at: '2026-12-17T06:05:00+05:30' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/destination/sales-orders:
+    post:
+      tags: [Sales Orders]
+      operationId: ingestSalesOrders
+      summary: DST-008 Ingest Sales order items (mirrors SRC-008)
+      description: |
+        Sales order items with GST split and confirmed quantities for order-book analytics. Upsert natural key: company_code + sales_order + item. Batch of 1-1000 records,
+        Idempotency-Key required; replay with same key and payload returns the
+        original receipt, same key with different payload returns 409. Rate
+        limit 120 requests/minute per tenant (proposed, D2 section 6).
+      security:
+        - finSightOAuth: [finsight.ingest.sales-orders]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SalesOrderRecordBatch' }
+            example:
+              batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e08
+              source_run_id: run-2026-12-16-0600-dst08
+              webhook_url: https://integration.meridian.internal/webhooks/finsight
+              records:
+                - { lineage_ref: SAP:SRC-008:MC01:example-008, company_code: MC03, sales_order: '0000012345', item: '000010',
+                  customer_id: '200118', plant: PL06, material_id: FG-ECU-220, order_date: '2026-12-12',
+                  order_quantity: '1200.000', sales_unit: EA, net_value: '778000.00', currency: INR,
+                  requested_delivery_date: '2026-12-22', confirmed_quantity: '1200.000', cgst_amount: '0.00',
+                  sgst_amount: '0.00', igst_amount: '140000.00' }
+      callbacks:
+        batchStatus: { $ref: '#/components/callbacks/BatchStatus' }
+      responses:
+        '202':
+          description: Batch accepted for asynchronous load; per-record outcome by webhook. Idempotent replay returns the original receipt with Idempotent-Replay true.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Idempotent-Replay: { $ref: '#/components/headers/IdempotentReplay' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IngestReceipt' }
+              example: { batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e08, domain: DST-008, status: accepted, record_count: 500, correlation_id: 9c1e7a2b-4d5f-4a6b-8c7d-2e3f4a5b6c7d, received_at: '2026-12-17T06:05:00+05:30' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/destination/fixed-assets:
+    post:
+      tags: [Fixed Assets]
+      operationId: ingestFixedAssets
+      summary: DST-009 Ingest Fixed asset values by period (mirrors SRC-009)
+      description: |
+        Asset period values: acquisition, depreciation and net book value per depreciation area. Upsert natural key: company_code + asset_number + asset_sub_number + depreciation_area + fiscal_year + fiscal_period. Batch of 1-1000 records,
+        Idempotency-Key required; replay with same key and payload returns the
+        original receipt, same key with different payload returns 409. Rate
+        limit 120 requests/minute per tenant (proposed, D2 section 6).
+      security:
+        - finSightOAuth: [finsight.ingest.fixed-assets]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FixedAssetRecordBatch' }
+            example:
+              batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e09
+              source_run_id: run-2026-12-16-0600-dst09
+              webhook_url: https://integration.meridian.internal/webhooks/finsight
+              records:
+                - { lineage_ref: SAP:SRC-009:MC01:example-009, company_code: MC01, asset_number: '1000234',
+                  asset_sub_number: '0000', asset_class: '3000', description: CNC machining centre, Pune line 3,
+                  cost_centre_id: CC-PL01-100, depreciation_area: '01', fiscal_year: '2026', fiscal_period: '009',
+                  acquisition_value: '48500000.00', period_depreciation: '404166.67',
+                  accumulated_depreciation: '12125000.00', net_book_value: '36375000.00', currency: INR }
+      callbacks:
+        batchStatus: { $ref: '#/components/callbacks/BatchStatus' }
+      responses:
+        '202':
+          description: Batch accepted for asynchronous load; per-record outcome by webhook. Idempotent replay returns the original receipt with Idempotent-Replay true.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Idempotent-Replay: { $ref: '#/components/headers/IdempotentReplay' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IngestReceipt' }
+              example: { batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e09, domain: DST-009, status: accepted, record_count: 500, correlation_id: 9c1e7a2b-4d5f-4a6b-8c7d-2e3f4a5b6c7d, received_at: '2026-12-17T06:05:00+05:30' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/destination/bank-statement-lines:
+    post:
+      tags: [Bank Statements]
+      operationId: ingestBankStatementLines
+      summary: DST-010 Ingest Bank statement lines (mirrors SRC-010)
+      description: |
+        Bank statement lines with clearing document reference for cash reconciliation. Upsert natural key: company_code + statement_id + line_item. Batch of 1-1000 records,
+        Idempotency-Key required; replay with same key and payload returns the
+        original receipt, same key with different payload returns 409. Rate
+        limit 120 requests/minute per tenant (proposed, D2 section 6).
+      security:
+        - finSightOAuth: [finsight.ingest.bank-statements]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BankStatementRecordBatch' }
+            example:
+              batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e10
+              source_run_id: run-2026-12-16-0600-dst10
+              webhook_url: https://integration.meridian.internal/webhooks/finsight
+              records:
+                - { lineage_ref: SAP:SRC-010:MC01:example-010, company_code: MC01, statement_id: '20261215-0042',
+                  house_bank: HDFC1, account_id: CURR1, statement_date: '2026-12-15', line_item: '0007',
+                  value_date: '2026-12-15', amount: '918000.00', currency: INR, reference: NEFT-KAVERI-8841,
+                  payee_payer_name: Kaveri Auto Systems, clearing_document: '1400007781' }
+      callbacks:
+        batchStatus: { $ref: '#/components/callbacks/BatchStatus' }
+      responses:
+        '202':
+          description: Batch accepted for asynchronous load; per-record outcome by webhook. Idempotent replay returns the original receipt with Idempotent-Replay true.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Idempotent-Replay: { $ref: '#/components/headers/IdempotentReplay' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IngestReceipt' }
+              example: { batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e10, domain: DST-010, status: accepted, record_count: 500, correlation_id: 9c1e7a2b-4d5f-4a6b-8c7d-2e3f4a5b6c7d, received_at: '2026-12-17T06:05:00+05:30' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/destination/budget-actuals:
+    post:
+      tags: [Budget Actual]
+      operationId: ingestBudgetActuals
+      summary: DST-011 Ingest Budget versus actual by cost centre (mirrors SRC-011)
+      description: |
+        Budget, actual and committed amounts per cost centre, cost element and period. Upsert natural key: controlling_area + cost_centre_id + cost_element + fiscal_year + fiscal_period + plan_version. Batch of 1-1000 records,
+        Idempotency-Key required; replay with same key and payload returns the
+        original receipt, same key with different payload returns 409. Rate
+        limit 120 requests/minute per tenant (proposed, D2 section 6).
+      security:
+        - finSightOAuth: [finsight.ingest.budget-actual]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BudgetActualRecordBatch' }
+            example:
+              batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e11
+              source_run_id: run-2026-12-16-0600-dst11
+              webhook_url: https://integration.meridian.internal/webhooks/finsight
+              records:
+                - { lineage_ref: SAP:SRC-011:MC01:example-011, controlling_area: MC00, company_code: MC01,
+                  cost_centre_id: CC-PL01-100, cost_element: '610100', fiscal_year: '2026', fiscal_period: '009',
+                  plan_version: '001', budget_amount: '1750000.00', actual_amount: '1845000.00',
+                  committed_amount: '96000.00', currency: INR }
+      callbacks:
+        batchStatus: { $ref: '#/components/callbacks/BatchStatus' }
+      responses:
+        '202':
+          description: Batch accepted for asynchronous load; per-record outcome by webhook. Idempotent replay returns the original receipt with Idempotent-Replay true.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Idempotent-Replay: { $ref: '#/components/headers/IdempotentReplay' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IngestReceipt' }
+              example: { batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e11, domain: DST-011, status: accepted, record_count: 500, correlation_id: 9c1e7a2b-4d5f-4a6b-8c7d-2e3f4a5b6c7d, received_at: '2026-12-17T06:05:00+05:30' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
+  /v1/destination/inventory-positions:
+    post:
+      tags: [Inventory]
+      operationId: ingestInventoryPositions
+      summary: DST-012 Ingest Inventory positions by plant and storage location (mirrors SRC-012)
+      description: |
+        Stock quantities by category and stock value per plant, storage location and material. Upsert natural key: company_code + plant + storage_location + material_id + batch. Batch of 1-1000 records,
+        Idempotency-Key required; replay with same key and payload returns the
+        original receipt, same key with different payload returns 409. Rate
+        limit 120 requests/minute per tenant (proposed, D2 section 6).
+      security:
+        - finSightOAuth: [finsight.ingest.inventory]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InventoryRecordBatch' }
+            example:
+              batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e12
+              source_run_id: run-2026-12-16-0600-dst12
+              webhook_url: https://integration.meridian.internal/webhooks/finsight
+              records:
+                - { lineage_ref: SAP:SRC-012:MC01:example-012, company_code: MC01, plant: PL01, storage_location: RM01,
+                  material_id: RM-STEEL-4140, batch: null, unrestricted_quantity: '39850.000',
+                  quality_inspection_quantity: '4200.000', blocked_quantity: '1160.000', stock_unit: KG,
+                  stock_value: '27973687.50', currency: INR, last_movement_date: '2026-12-15' }
+      callbacks:
+        batchStatus: { $ref: '#/components/callbacks/BatchStatus' }
+      responses:
+        '202':
+          description: Batch accepted for asynchronous load; per-record outcome by webhook. Idempotent replay returns the original receipt with Idempotent-Replay true.
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/RateLimitLimit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/RateLimitRemaining' }
+            X-RateLimit-Reset: { $ref: '#/components/headers/RateLimitReset' }
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Idempotent-Replay: { $ref: '#/components/headers/IdempotentReplay' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IngestReceipt' }
+              example: { batch_id: 3f6b2c4e-8a1d-4c2b-9e5f-1a2b3c4d5e12, domain: DST-012, status: accepted, record_count: 500, correlation_id: 9c1e7a2b-4d5f-4a6b-8c7d-2e3f4a5b6c7d, received_at: '2026-12-17T06:05:00+05:30' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '504': { $ref: '#/components/responses/GatewayTimeout' }
 components:
   securitySchemes:
     finSightOAuth:
@@ -735,3 +1061,172 @@ components:
         source_run_id: { type: string, description: SAP extraction run this batch came from (source extraction.run_id). }
         webhook_url: { type: string, format: uri, nullable: true, description: 'Callback for final outcome; omit to use the registered tenant default.' }
         records: { type: array, minItems: 1, maxItems: 1000, items: { $ref: '#/components/schemas/MaterialLedgerRecord' } }
+    PurchaseOrderRecord:
+      type: object
+      description: 'Transformed Purchase order items record. Upsert natural key: company_code + purchase_order + item.'
+      required: [lineage_ref, company_code, purchase_order, item, vendor_id, plant, document_date, order_quantity, order_unit, net_value, currency]
+      properties:
+        lineage_ref: { type: string, description: 'Audit lineage key back to the SAP source record (constraint C7)' }
+        company_code: { type: string, enum: [MC01, MC02, MC03] }
+        purchase_order: { type: string }
+        item: { type: string }
+        vendor_id: { type: string }
+        plant: { type: string, enum: [PL01, PL02, PL03, PL04, PL05, PL06, PL07] }
+        material_id: { type: string, nullable: true }
+        document_date: { type: string, format: date }
+        order_quantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        order_unit: { type: string }
+        net_value: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: ISO 4217 currency code }
+        delivery_date: { type: string, format: date, nullable: true }
+        delivered_quantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        invoiced_quantity: { $ref: '#/components/schemas/DecimalQuantity' }
+    PurchaseOrderRecordBatch:
+      type: object
+      description: Idempotent ingest batch for DST-007; records upsert on the natural key, unchanged replays are no-ops.
+      required: [batch_id, source_run_id, records]
+      properties:
+        batch_id: { type: string, format: uuid, description: 'Caller-generated batch identity, echoed in receipt and webhook.' }
+        source_run_id: { type: string, description: SAP extraction run this batch came from (source extraction.run_id). }
+        webhook_url: { type: string, format: uri, nullable: true, description: 'Callback for final outcome; omit to use the registered tenant default.' }
+        records: { type: array, minItems: 1, maxItems: 1000, items: { $ref: '#/components/schemas/PurchaseOrderRecord' } }
+    SalesOrderRecord:
+      type: object
+      description: 'Transformed Sales order items record. Upsert natural key: company_code + sales_order + item.'
+      required: [lineage_ref, company_code, sales_order, item, customer_id, order_date, order_quantity, sales_unit, net_value, currency]
+      properties:
+        lineage_ref: { type: string, description: 'Audit lineage key back to the SAP source record (constraint C7)' }
+        company_code: { type: string, enum: [MC01, MC02, MC03] }
+        sales_order: { type: string }
+        item: { type: string }
+        customer_id: { type: string }
+        plant: { type: string, nullable: true }
+        material_id: { type: string, nullable: true }
+        order_date: { type: string, format: date }
+        order_quantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        sales_unit: { type: string }
+        net_value: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: ISO 4217 currency code }
+        requested_delivery_date: { type: string, format: date, nullable: true }
+        confirmed_quantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        cgst_amount: { $ref: '#/components/schemas/DecimalAmount' }
+        sgst_amount: { $ref: '#/components/schemas/DecimalAmount' }
+        igst_amount: { $ref: '#/components/schemas/DecimalAmount' }
+    SalesOrderRecordBatch:
+      type: object
+      description: Idempotent ingest batch for DST-008; records upsert on the natural key, unchanged replays are no-ops.
+      required: [batch_id, source_run_id, records]
+      properties:
+        batch_id: { type: string, format: uuid, description: 'Caller-generated batch identity, echoed in receipt and webhook.' }
+        source_run_id: { type: string, description: SAP extraction run this batch came from (source extraction.run_id). }
+        webhook_url: { type: string, format: uri, nullable: true, description: 'Callback for final outcome; omit to use the registered tenant default.' }
+        records: { type: array, minItems: 1, maxItems: 1000, items: { $ref: '#/components/schemas/SalesOrderRecord' } }
+    FixedAssetRecord:
+      type: object
+      description: 'Transformed Fixed asset values by period record. Upsert natural key: company_code + asset_number + asset_sub_number + depreciation_area + fiscal_year + fiscal_period.'
+      required: [lineage_ref, company_code, asset_number, asset_sub_number, asset_class, depreciation_area, fiscal_year, fiscal_period, net_book_value, currency]
+      properties:
+        lineage_ref: { type: string, description: 'Audit lineage key back to the SAP source record (constraint C7)' }
+        company_code: { type: string, enum: [MC01, MC02, MC03] }
+        asset_number: { type: string }
+        asset_sub_number: { type: string }
+        asset_class: { type: string }
+        description: { type: string, nullable: true }
+        cost_centre_id: { type: string, nullable: true }
+        depreciation_area: { type: string }
+        fiscal_year: { type: string, pattern: '^\d{4}$' }
+        fiscal_period: { type: string, pattern: '^\d{3}$', description: 'Fiscal period 001-016 incl. special periods' }
+        acquisition_value: { $ref: '#/components/schemas/DecimalAmount' }
+        period_depreciation: { $ref: '#/components/schemas/DecimalAmount' }
+        accumulated_depreciation: { $ref: '#/components/schemas/DecimalAmount' }
+        net_book_value: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: ISO 4217 currency code }
+    FixedAssetRecordBatch:
+      type: object
+      description: Idempotent ingest batch for DST-009; records upsert on the natural key, unchanged replays are no-ops.
+      required: [batch_id, source_run_id, records]
+      properties:
+        batch_id: { type: string, format: uuid, description: 'Caller-generated batch identity, echoed in receipt and webhook.' }
+        source_run_id: { type: string, description: SAP extraction run this batch came from (source extraction.run_id). }
+        webhook_url: { type: string, format: uri, nullable: true, description: 'Callback for final outcome; omit to use the registered tenant default.' }
+        records: { type: array, minItems: 1, maxItems: 1000, items: { $ref: '#/components/schemas/FixedAssetRecord' } }
+    BankStatementRecord:
+      type: object
+      description: 'Transformed Bank statement lines record. Upsert natural key: company_code + statement_id + line_item.'
+      required: [lineage_ref, company_code, statement_id, house_bank, account_id, statement_date, line_item, value_date, amount, currency]
+      properties:
+        lineage_ref: { type: string, description: 'Audit lineage key back to the SAP source record (constraint C7)' }
+        company_code: { type: string, enum: [MC01, MC02, MC03] }
+        statement_id: { type: string }
+        house_bank: { type: string }
+        account_id: { type: string }
+        statement_date: { type: string, format: date }
+        line_item: { type: string }
+        value_date: { type: string, format: date }
+        amount: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: ISO 4217 currency code }
+        reference: { type: string, nullable: true }
+        payee_payer_name: { type: string, nullable: true }
+        clearing_document: { type: string, nullable: true }
+    BankStatementRecordBatch:
+      type: object
+      description: Idempotent ingest batch for DST-010; records upsert on the natural key, unchanged replays are no-ops.
+      required: [batch_id, source_run_id, records]
+      properties:
+        batch_id: { type: string, format: uuid, description: 'Caller-generated batch identity, echoed in receipt and webhook.' }
+        source_run_id: { type: string, description: SAP extraction run this batch came from (source extraction.run_id). }
+        webhook_url: { type: string, format: uri, nullable: true, description: 'Callback for final outcome; omit to use the registered tenant default.' }
+        records: { type: array, minItems: 1, maxItems: 1000, items: { $ref: '#/components/schemas/BankStatementRecord' } }
+    BudgetActualRecord:
+      type: object
+      description: 'Transformed Budget versus actual by cost centre record. Upsert natural key: controlling_area + cost_centre_id + cost_element + fiscal_year + fiscal_period + plan_version.'
+      required: [lineage_ref, controlling_area, company_code, cost_centre_id, cost_element, fiscal_year, fiscal_period, budget_amount, actual_amount, currency]
+      properties:
+        lineage_ref: { type: string, description: 'Audit lineage key back to the SAP source record (constraint C7)' }
+        controlling_area: { type: string }
+        company_code: { type: string, enum: [MC01, MC02, MC03] }
+        cost_centre_id: { type: string }
+        cost_element: { type: string }
+        fiscal_year: { type: string, pattern: '^\d{4}$' }
+        fiscal_period: { type: string, pattern: '^\d{3}$', description: 'Fiscal period 001-016 incl. special periods' }
+        plan_version: { type: string, nullable: true }
+        budget_amount: { $ref: '#/components/schemas/DecimalAmount' }
+        actual_amount: { $ref: '#/components/schemas/DecimalAmount' }
+        committed_amount: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: ISO 4217 currency code }
+    BudgetActualRecordBatch:
+      type: object
+      description: Idempotent ingest batch for DST-011; records upsert on the natural key, unchanged replays are no-ops.
+      required: [batch_id, source_run_id, records]
+      properties:
+        batch_id: { type: string, format: uuid, description: 'Caller-generated batch identity, echoed in receipt and webhook.' }
+        source_run_id: { type: string, description: SAP extraction run this batch came from (source extraction.run_id). }
+        webhook_url: { type: string, format: uri, nullable: true, description: 'Callback for final outcome; omit to use the registered tenant default.' }
+        records: { type: array, minItems: 1, maxItems: 1000, items: { $ref: '#/components/schemas/BudgetActualRecord' } }
+    InventoryRecord:
+      type: object
+      description: 'Transformed Inventory positions by plant and storage location record. Upsert natural key: company_code + plant + storage_location + material_id + batch.'
+      required: [lineage_ref, company_code, plant, storage_location, material_id, unrestricted_quantity, stock_unit, stock_value, currency]
+      properties:
+        lineage_ref: { type: string, description: 'Audit lineage key back to the SAP source record (constraint C7)' }
+        company_code: { type: string, enum: [MC01, MC02, MC03] }
+        plant: { type: string, enum: [PL01, PL02, PL03, PL04, PL05, PL06, PL07] }
+        storage_location: { type: string }
+        material_id: { type: string }
+        batch: { type: string, nullable: true }
+        unrestricted_quantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        quality_inspection_quantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        blocked_quantity: { $ref: '#/components/schemas/DecimalQuantity' }
+        stock_unit: { type: string }
+        stock_value: { $ref: '#/components/schemas/DecimalAmount' }
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: ISO 4217 currency code }
+        last_movement_date: { type: string, format: date, nullable: true }
+    InventoryRecordBatch:
+      type: object
+      description: Idempotent ingest batch for DST-012; records upsert on the natural key, unchanged replays are no-ops.
+      required: [batch_id, source_run_id, records]
+      properties:
+        batch_id: { type: string, format: uuid, description: 'Caller-generated batch identity, echoed in receipt and webhook.' }
+        source_run_id: { type: string, description: SAP extraction run this batch came from (source extraction.run_id). }
+        webhook_url: { type: string, format: uri, nullable: true, description: 'Callback for final outcome; omit to use the registered tenant default.' }
+        records: { type: array, minItems: 1, maxItems: 1000, items: { $ref: '#/components/schemas/InventoryRecord' } }
