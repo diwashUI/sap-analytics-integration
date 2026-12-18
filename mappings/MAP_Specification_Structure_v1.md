@@ -1,9 +1,12 @@
 # Data Transformation Specification — Structure (D3 skeleton)
 
 Begun Day 5, Dec 17, 2026, as the plan requires ("begin mapping spec
-structure"). This file fixes the structure only: template, ID conventions,
-domain plan and file layout. **No field mappings are written yet**; they are
-Day 6 (domains 1-5) and Day 7 (domains 6-10) work, and D3 completes Day 7.
+structure"). This file fixes the structure: template, ID conventions,
+domain plan and file layout. Day 6 (Dec 18) wrote domains 1-5: 38
+mappings (GL 12, AP 8, AR 8, Cost Centre 6, Profit Centre 4) plus the
+shared currency, fiscal period, ageing and hierarchy rules in
+`MAP_TransformationRules_v1.md`. Domains 6-10 and D3 completion are
+Day 7 work.
 Source fields come from `api-specs/API_SAP_Source_v1.yaml` (SRC-001..012),
 target fields from `api-specs/API_FinSight_Destination_v1.yaml`
 (DST-001..012), both completed in D2.
@@ -61,11 +64,14 @@ One file per domain under `mappings/`, brief naming `MAP_{Domain}_{version}.md`:
 ```
 mappings/
   MAP_Specification_Structure_v1.md   (this file)
-  MAP_GeneralLedger_v1.md             (Day 6)
-  MAP_AccountsPayable_v1.md           (Day 6)
-  MAP_AccountsReceivable_v1.md        (Day 6)
-  MAP_CostCentre_v1.md                (Day 6)
-  MAP_ProfitCentre_v1.md              (Day 6)
+  MAP_GeneralLedger_v1.md             (Day 6, done: MAP-GL-001..012)
+  MAP_AccountsPayable_v1.md           (Day 6, done: MAP-AP-001..008)
+  MAP_AccountsReceivable_v1.md        (Day 6, done: MAP-AR-001..008)
+  MAP_CostCentre_v1.md                (Day 6, done: MAP-CC-001..006)
+  MAP_ProfitCentre_v1.md              (Day 6, done: MAP-PC-001..004)
+  MAP_TransformationRules_v1.md       (Day 6, done: template, currency,
+                                       fiscal period, ageing, hierarchy
+                                       contract; Day 7 extends it)
   MAP_MaterialLedger_v1.md            (Day 7)
   MAP_PurchaseOrders_v1.md            (Day 7)
   MAP_SalesOrders_v1.md               (Day 7)

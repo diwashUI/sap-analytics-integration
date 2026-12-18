@@ -9,11 +9,13 @@ fiscal_year + source_line_item`. 8 mappings, MAP-AR-001 to MAP-AR-008.
 Shared rules: currency, ageing buckets in
 `MAP_TransformationRules_v1.md`.
 
-Derived-output note: DST-003 v1 has no ageing-bucket or credit-limit
-fields, and SRC-003 v1 carries no credit-limit source field. MAP-AR-002
-and MAP-AR-006 therefore specify the derived outputs and the enrichment
-lookup they need, flagged for confirmation (OQ-AR-1, OQ-AR-2); nothing
-here claims a field D2 does not define. As with AP, open items are state:
+Derived-output note: DST-003 v1 has no ageing-bucket, credit-limit or
+payment-terms fields (DST-002 carries payment_terms, DST-003 does not;
+verified against the D2 YAML on Day 6), and SRC-003 v1 carries no
+credit-limit source field. MAP-AR-002, MAP-AR-004 and MAP-AR-006
+therefore specify the derived outputs and the enrichment lookup they
+need, flagged for confirmation (OQ-AR-1, OQ-AR-2); nothing here claims
+a field D2 does not define. As with AP, open items are state:
 clearings must reach FinSight or paid invoices age forever (OQ-AR-3,
 same mechanism decision as OQ-AP-2).
 
@@ -24,7 +26,7 @@ same mechanism decision as OQ-AP-2).
 | MAP-AR-001 | companyCode + customer + documentNumber + fiscalYear + lineItem | lineage_ref (+ company_code) | Composite key construction |
 | MAP-AR-002 | customer (KUNNR) + customerName (KNA1-NAME1) + credit master lookup | customer_id + customer_name + derived credit fields | Customer enrichment, credit limit |
 | MAP-AR-003 | documentNumber (BELNR) + fiscalYear (GJAHR) + lineItem (BUZEI) + referenceDocument (XBLNR) | source_document_number + fiscal_year + source_line_item + reference_document | Composite document identity |
-| MAP-AR-004 | postingDate (BUDAT) + netDueDate + paymentTerms (ZTERM) | posting_date + net_due_date + payment_terms | Date and terms derivation check |
+| MAP-AR-004 | postingDate (BUDAT) + netDueDate + paymentTerms (ZTERM) | posting_date + net_due_date + derived payment_terms | Date and terms derivation check |
 | MAP-AR-005 | amount + currency (WAERS) | amount + currency | Signed decimal, currency rule |
 | MAP-AR-006 | netDueDate + extraction watermark | derived ageing_bucket + days_overdue | Ageing bucket derivation |
 | MAP-AR-007 | dunningLevel (MANST) | dunning_level | Direct copy with range check |
@@ -119,10 +121,14 @@ same mechanism decision as OQ-AP-2).
 - **Mapping ID:** MAP-AR-004
 - **Source:** SRC-003 `postingDate` (BSID-BUDAT) + `netDueDate` (derived
   in SAP from baseline date and terms) + `paymentTerms` (BSID-ZTERM)
-- **Target:** DST-003 `posting_date` + `net_due_date` + `payment_terms`
+- **Target:** DST-003 `posting_date` + `net_due_date`; derived
+  `payment_terms` (transformation output only, DST-003 v1 has no such
+  field, see derived-output note)
 - **Transformation Rule:** Dates copy verbatim ISO `YYYY-MM-DD`, no
-  timezone shift. `payment_terms` copies the ZTERM key verbatim (e.g.
-  Z030); discount terms are reference data, not parsed from the key.
+  timezone shift. Derived `payment_terms` copies the ZTERM key verbatim
+  (e.g. Z030) and is held in the transformation/lineage output until
+  DST-003 is extended; discount terms are reference data, not parsed
+  from the key.
   netDueDate is SAP's derived date and is not recomputed by the
   integration, for the same reason as MAP-AP-004: SAP already applied
   terms configuration, calendar and manual overrides.
@@ -245,8 +251,8 @@ SGST 0.00, IGST 140000.00, reference INV-2026-8841.
 Target DST-003: lineage_ref `SAP:SRC-003:MC03:200118:2026:1400007781:001`,
 company_code MC03, customer_id 200118, customer_name Kaveri Auto Systems,
 source_document_number 1400007781, fiscal_year 2026, source_line_item
-001, posting_date 2026-11-28, net_due_date 2026-12-28, payment_terms
-Z030, amount `918000.00`, currency INR, dunning_level 1, cgst_amount
+001, posting_date 2026-11-28, net_due_date 2026-12-28, amount
+`918000.00`, currency INR, dunning_level 1, cgst_amount
 `0.00`, sgst_amount `0.00`, igst_amount `140000.00`, reference_document
 INV-2026-8841. Derived at watermark 2026-12-16: days_overdue -12,
 ageing_bucket `current`; credit fields await the KNKK lookup (OQ-AR-2).
@@ -265,8 +271,9 @@ MAP-AR-007 warning; the D2 example values are illustrative.
 
 ## Open questions
 
-- OQ-AR-1: Will DST-003 accept `ageing_bucket` / `days_overdue` and the
-  derived credit fields, or derive them platform-side? (Marcus Wei)
+- OQ-AR-1: Will DST-003 accept `ageing_bucket` / `days_overdue`,
+  `payment_terms` and the derived credit fields, or derive them
+  platform-side? (Marcus Wei)
 - OQ-AR-2: Credit master source: confirm KNKK access and credit control
   area structure, and extend SRC-003 or add a reference extract for
   limits. The brief does not state Meridian's credit configuration.
