@@ -123,3 +123,46 @@ Daily progress log for Project 1B. One entry per project day (Dec 13–27, 2026)
   unique and defined, all examples validate against schemas (including
   webhook), error enum matches brief Appendix B exactly, Postman JSON
   parses with 12 requests.
+
+## Day 6 — Dec 18, 2026: Data Transformation & Mapping, Domains 1-5
+
+- Wrote 38 field mappings across domains 1-5, each with Mapping ID,
+  Source, Target, Transformation Rule, Validation, Error Handling and
+  Business Context, plus a worked example from the D2 example record:
+  General Ledger 12 (`mappings/MAP_GeneralLedger_v1.md`, composite
+  lineage key, fiscal period derivation, S/H debit-credit translation,
+  signed local/transaction amounts), Accounts Payable 8
+  (`mappings/MAP_AccountsPayable_v1.md`, vendor enrichment from
+  LFA1/LFC1, ageing buckets, GST split preservation), Accounts
+  Receivable 8 (`mappings/MAP_AccountsReceivable_v1.md`, customer
+  enrichment, credit limit/exposure/utilisation derivation, ageing,
+  dunning level), Cost Centre 6 (`mappings/MAP_CostCentre_v1.md`,
+  hierarchy flattening contract) and Profit Centre 4
+  (`mappings/MAP_ProfitCentre_v1.md`, segment alignment with explicit
+  UNALLOCATED handling).
+- Wrote the shared rules every mapping references
+  (`mappings/MAP_TransformationRules_v1.md`): final mapping template,
+  currency conversion specification (TCURR only, rate date rules,
+  direct/indirect quotation with FFACT/TFACT, half-up rounding, GST
+  components converted independently, missing-rate quarantine), fiscal
+  period mapping logic (April-March variant, periods 001-012 to
+  calendar months, special periods 013-016 flagged, never derived from
+  a date), ageing bucket rule and the hierarchy-flattening contract.
+  Rate type, tolerances and bucket boundaries are labelled proposed
+  with open questions, since the brief does not state them.
+- Honest schema gaps recorded, not papered over: DST v1 has no
+  ageing-bucket, credit-limit, fiscal-period, hierarchy-path or (AR)
+  payment-terms fields, and SRC-003 carries no credit-limit source.
+  Those outputs are specified as derived transformation outputs with
+  open questions to the platform engineer; no mapping claims a DST
+  field D2 does not define. Also flagged: DST-005 upsert key omits
+  company_code, and AP/AR clearings need a mechanism decision.
+- Verified programmatically: mapping counts 12/8/8/6/4 = 38, IDs
+  MAP-GL/AP/AR/CC/PC sequential and unique, index tables match detail
+  blocks, all seven template fields present in every mapping, every
+  target field either exists in the DST-001..005 schemas or is in the
+  derived-output register, fiscal derivation and ageing worked
+  examples recomputed and correct. This check caught the missing AR
+  payment_terms field before commit.
+- No Day 7 work pulled forward: domains 6-10, the full hierarchy
+  flattening algorithm and D3 compilation remain Day 7.

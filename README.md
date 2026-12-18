@@ -73,15 +73,14 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 5 of 15 (Dec 17, 2026): D2 complete. 12 SAP source endpoints
-SRC-001..012 (`api-specs/API_SAP_Source_v1.yaml`) and 12 FinSight
-destination endpoints DST-001..012
-(`api-specs/API_FinSight_Destination_v1.yaml`), both OpenAPI 3.0 with
-Postman collections, Spectral lint zero errors
-(`docs/API_Lint_Report_v1.md`), compiled in
-`docs/D2_API_Specification_v1.md`. Mapping specification structure begun
-(`mappings/MAP_Specification_Structure_v1.md`). Next: data transformation
-mappings domains 1-5 (Day 6). See [CHANGELOG.md](CHANGELOG.md) for daily
+Day 6 of 15 (Dec 18, 2026): D2 complete (12 SAP source endpoints
+SRC-001..012 and 12 FinSight destination endpoints DST-001..012,
+OpenAPI 3.0, Postman collections, Spectral lint zero errors). Data
+transformation mappings for domains 1-5 written: 38 mappings (GL 12,
+AP 8, AR 8, Cost Centre 6, Profit Centre 4) under `mappings/`, plus
+shared currency conversion, fiscal period, ageing and hierarchy rules
+(`mappings/MAP_TransformationRules_v1.md`). Next: mapping domains 6-10
+and D3 completion (Day 7). See [CHANGELOG.md](CHANGELOG.md) for daily
 progress.
 
 ## Sources and templates
