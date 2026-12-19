@@ -5,8 +5,8 @@ structure"). This file fixes the structure: template, ID conventions,
 domain plan and file layout. Day 6 (Dec 18) wrote domains 1-5: 38
 mappings (GL 12, AP 8, AR 8, Cost Centre 6, Profit Centre 4) plus the
 shared currency, fiscal period, ageing and hierarchy rules in
-`MAP_TransformationRules_v1.md`. Domains 6-10 and D3 completion are
-Day 7 work.
+`MAP_TransformationRules_v1.md`. Domains 6-10, supplementary Budget/Actual and Inventory,
+advanced patterns and D3 completion were Day 7 work (done Dec 19).
 Source fields come from `api-specs/API_SAP_Source_v1.yaml` (SRC-001..012),
 target fields from `api-specs/API_FinSight_Destination_v1.yaml`
 (DST-001..012), both completed in D2.
@@ -45,17 +45,13 @@ rules for Meridian.
 | 9 | Fixed Assets | MAP-FA | 3 | SRC-009 -> DST-009 | 7 |
 | 10 | Bank Statements | MAP-BS | 3 | SRC-010 -> DST-010 | 7 |
 
-Day 6 total 38, Day 7 total 18, overall 56. The brief's Data Alchemist
-badge needs 80+ mappings; whether to extend beyond 56 (deeper per-domain
-coverage, e.g. master-data and hierarchy mappings) is a Day 7 decision
-based on quality, not a Day 5 commitment.
-
-Open question recorded now so it is not lost: the brief's 10 mapping
-domains do not include Budget/Actual (SRC-011 -> DST-011) or Inventory
-(SRC-012 -> DST-012), yet both destination endpoints need transformed
-records. Decide on Day 7 whether those two get mapping files outside the
-counted 10 domains (recommended, for completeness) or are documented as
-direct-copy domains inside D3's advanced-patterns section.
+Day 6 total 38, Day 7 total 18, overall 56 counted. Day 7 decision:
+Budget/Actual and Inventory got supplementary mapping files outside
+the counted 10 domains (6 mappings each, MAP-BA/MAP-INV), so all 12
+destination endpoints are documented; documented total 68. The
+Data Alchemist badge needs 80+ mappings and is not claimed: splitting
+grouped mappings into single-field rows only to cross 80 would add
+count without adding rules (see D3 section 1).
 
 ## 3. File layout
 
@@ -72,16 +68,18 @@ mappings/
   MAP_TransformationRules_v1.md       (Day 6, done: template, currency,
                                        fiscal period, ageing, hierarchy
                                        contract; Day 7 extends it)
-  MAP_MaterialLedger_v1.md            (Day 7)
-  MAP_PurchaseOrders_v1.md            (Day 7)
-  MAP_SalesOrders_v1.md               (Day 7)
-  MAP_FixedAssets_v1.md               (Day 7)
-  MAP_BankStatements_v1.md            (Day 7)
-  MAP_AdvancedPatterns_v1.md          (Day 7: currency, hierarchy, fiscal calendar)
+  MAP_MaterialLedger_v1.md            (Day 7, done: MAP-ML-001..005)
+  MAP_PurchaseOrders_v1.md            (Day 7, done: MAP-PO-001..004)
+  MAP_SalesOrders_v1.md               (Day 7, done: MAP-SO-001..003)
+  MAP_FixedAssets_v1.md               (Day 7, done: MAP-FA-001..003)
+  MAP_BankStatements_v1.md            (Day 7, done: MAP-BS-001..003)
+  MAP_BudgetActual_v1.md              (Day 7, supplementary: MAP-BA-001..006)
+  MAP_Inventory_v1.md                 (Day 7, supplementary: MAP-INV-001..006)
+  MAP_AdvancedPatterns_v1.md          (Day 7, done: currency, hierarchy, fiscal)
 ```
 
-D3 itself is compiled as `docs/D3_Data_Transformation_v1.md` on Day 7,
-summarising and linking the domain files.
+D3 itself is compiled as `docs/D3_Data_Transformation_v1.md` (Day 7,
+done), summarising and linking the domain files.
 
 ## 4. Section skeleton for each domain file
 
