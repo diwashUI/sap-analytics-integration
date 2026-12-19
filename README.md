@@ -73,15 +73,17 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 6 of 15 (Dec 18, 2026): D2 complete (12 SAP source endpoints
-SRC-001..012 and 12 FinSight destination endpoints DST-001..012,
-OpenAPI 3.0, Postman collections, Spectral lint zero errors). Data
-transformation mappings for domains 1-5 written: 38 mappings (GL 12,
-AP 8, AR 8, Cost Centre 6, Profit Centre 4) under `mappings/`, plus
-shared currency conversion, fiscal period, ageing and hierarchy rules
-(`mappings/MAP_TransformationRules_v1.md`). Next: mapping domains 6-10
-and D3 completion (Day 7). See [CHANGELOG.md](CHANGELOG.md) for daily
-progress.
+Day 7 of 15 (Dec 19, 2026): D1, D2 and D3 complete. D3 Data
+Transformation Specification (`docs/D3_Data_Transformation_v1.md`)
+covers 56 counted field mappings across the brief's 10 domains (GL
+12, AP 8, AR 8, Cost Centre 6, Profit Centre 4, Material Ledger 5,
+Purchase Orders 4, Sales Orders 3, Fixed Assets 3, Bank Statements
+3), plus 12 supplementary Budget/Actual and Inventory mappings so all
+12 destination endpoints are documented, with advanced patterns for
+currency conversion, hierarchy flattening and fiscal-to-calendar
+mapping (`mappings/MAP_AdvancedPatterns_v1.md`). Next: D4 Error
+Handling and Retry Framework (Day 8). See [CHANGELOG.md](CHANGELOG.md)
+for daily progress.
 
 ## Sources and templates
 

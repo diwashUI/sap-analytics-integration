@@ -166,3 +166,53 @@ Daily progress log for Project 1B. One entry per project day (Dec 13–27, 2026)
   payment_terms field before commit.
 - No Day 7 work pulled forward: domains 6-10, the full hierarchy
   flattening algorithm and D3 compilation remain Day 7.
+
+## Day 7 — Dec 19, 2026: Mapping Domains 6-10, Advanced Patterns, D3 Complete
+
+- Wrote 18 counted field mappings completing the brief's 10 domains:
+  Material Ledger 5 (`mappings/MAP_MaterialLedger_v1.md`, price per
+  price-unit, stock value and price-difference tie-outs), Purchase
+  Orders 4 (`mappings/MAP_PurchaseOrders_v1.md`, open quantity,
+  fulfilment and GR/IR gap derivations), Sales Orders 3
+  (`mappings/MAP_SalesOrders_v1.md`, GST CGST/SGST/IGST split
+  preserved, gross derivation, confirmation coverage), Fixed Assets 3
+  (`mappings/MAP_FixedAssets_v1.md`, depreciation areas never merged,
+  net book value identity check) and Bank Statements 3
+  (`mappings/MAP_BankStatements_v1.md`, signed amount and direction,
+  value versus posting date, clearing linkage). Counted total 56,
+  brief minimum 50.
+- Wrote supplementary Budget/Actual 6 and Inventory 6 mappings
+  (`mappings/MAP_BudgetActual_v1.md`, `mappings/MAP_Inventory_v1.md`)
+  outside the counted domains, so DST-011 and DST-012 are documented
+  like every other destination. Documented total 68. The 80+ Data
+  Alchemist badge is explicitly not claimed in D3: splitting grouped
+  mappings into single-field rows only to cross 80 would add count
+  without adding rules.
+- Wrote `mappings/MAP_AdvancedPatterns_v1.md`: currency conversion
+  algorithm (TCURR quotation and FFACT/TFACT handling, audit tuple,
+  GST components converted independently), hierarchy flattening
+  algorithm (SETNODE/SETLEAF walk, cycle/orphan/depth failure
+  isolation, versioned snapshots), fiscal-to-calendar algorithm
+  (April-March, special periods 013-016), decimal/sign/
+  absent-versus-zero rules, lineage construction, restatement and
+  disappearance rules, unit fidelity.
+- Compiled `docs/D3_Data_Transformation_v1.md`: mapping inventory,
+  shared-rule index, cross-domain tie-outs, derived-output register
+  for source fields DST schemas omit (valuation area, price unit,
+  net price, purchasing/sales organisation, capitalisation date,
+  posting date, business transaction code), validation layers and
+  consolidated open questions by owner. No mapping claims a DST
+  field D2 does not define; Appendix A garbling for ANLP and
+  FEBKO/FEBEP stays flagged for live verification.
+- Verified programmatically over all 12 domain files: counts
+  12/8/8/6/4/5/4/3/3/3 counted plus 6/6 supplementary, IDs sequential
+  and unique, index tables match detail blocks, all seven template
+  fields in every mapping, every loaded target field exists in its
+  DST schema or the derived-output register, and worked-example
+  arithmetic recomputed exact (ML stock value and price difference,
+  PO net value and open quantity, SO gross 918000.00, FA net book
+  value identity, BA variance 5.43 percent and utilisation 110.91
+  percent, INV total 45210.000 KG tying to Material Ledger,
+  restricted share 11.86 percent, fiscal derivations).
+- No Day 8 work pulled forward: D4 error taxonomy, retry, circuit
+  breaker, DLQ and the ERR registry remain Day 8.
