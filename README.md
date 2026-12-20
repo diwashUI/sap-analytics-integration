@@ -73,17 +73,16 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 7 of 15 (Dec 19, 2026): D1, D2 and D3 complete. D3 Data
-Transformation Specification (`docs/D3_Data_Transformation_v1.md`)
-covers 56 counted field mappings across the brief's 10 domains (GL
-12, AP 8, AR 8, Cost Centre 6, Profit Centre 4, Material Ledger 5,
-Purchase Orders 4, Sales Orders 3, Fixed Assets 3, Bank Statements
-3), plus 12 supplementary Budget/Actual and Inventory mappings so all
-12 destination endpoints are documented, with advanced patterns for
-currency conversion, hierarchy flattening and fiscal-to-calendar
-mapping (`mappings/MAP_AdvancedPatterns_v1.md`). Next: D4 Error
-Handling and Retry Framework (Day 8). See [CHANGELOG.md](CHANGELOG.md)
-for daily progress.
+Day 8 of 15 (Dec 20, 2026): D1, D2, D3 and D4 complete. D4 Error
+Handling and Retry Framework (`docs/D4_Error_Handling_Retry_v1.md`)
+classifies every failure as TRANSIENT, PERMANENT, DATA QUALITY or
+SYSTEM, specifies backoff with jitter, retry budgets, calendar
+guards and per-domain circuit breakers, designs the per-domain DLQ
+with approved replay, and defines the full 20-code ERR registry from
+brief Appendix J. Companion specs: `docs/ERR_Taxonomy_Classification_v1.md`,
+`docs/ERR_Retry_CircuitBreaker_v1.md`, `docs/ERR_DLQ_Notification_v1.md`.
+Next: D5 Reconciliation Logic and Data Quality Checks (Day 9).
+See [CHANGELOG.md](CHANGELOG.md) for daily progress.
 
 ## Sources and templates
 

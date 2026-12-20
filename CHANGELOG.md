@@ -216,3 +216,40 @@ Daily progress log for Project 1B. One entry per project day (Dec 13–27, 2026)
   restricted share 11.86 percent, fiscal derivations).
 - No Day 8 work pulled forward: D4 error taxonomy, retry, circuit
   breaker, DLQ and the ERR registry remain Day 8.
+
+## Day 8 — Dec 20, 2026: Error Handling & Retry Framework, D4 Complete
+
+- Wrote `docs/ERR_Taxonomy_Classification_v1.md`: the brief's four
+  classes (TRANSIENT, PERMANENT, DATA QUALITY, SYSTEM), classification
+  decision order, all 16 FinSight Appendix B codes classified, plus
+  source-side and transport failures (batch window, ODP cadence, RFC
+  timeout, authorisation, delta token). Judgement calls recorded:
+  token expiry is transient exactly once, duplicate entry with an
+  identical payload is success, one bad record never stalls a domain
+  and a domain-wide mapping failure is a system fault, not bad data.
+- Wrote `docs/ERR_Retry_CircuitBreaker_v1.md`: the brief backoff
+  formula `wait = min(cap, random(base, base * 2^attempt))` with
+  Retry-After as a floor, proposed per-dependency profiles (FinSight
+  load base 2 s cap 300 s, SAP extraction base 30 s cap 900 s), retry
+  budgets and 429 concurrency shrink as storm guards, calendar guards
+  for the batch and maintenance windows, and a per-dependency,
+  per-domain circuit breaker (Closed, Open, Half-Open) with trip
+  threshold, doubling cool-down and governed drain.
+- Wrote `docs/ERR_DLQ_Notification_v1.md`: per-domain DLQ topics with
+  30-day retention and S3 Mumbai archive, claim-check error envelope
+  with lineage and attempt history, role-based inspection, replay
+  rules (fix in SAP and re-extract, master-data holds auto-replay,
+  bulk replay with approval, discard needs Internal Audit), and a
+  P1-P4 notification matrix with proposed SLAs where calendar
+  deferrals never page and the CFO gets summaries, not pages.
+- Compiled `docs/D4_Error_Handling_Retry_v1.md` with the full
+  Appendix J error registry: ERR-EXT-001..004, ERR-MAP-001..006,
+  ERR-LOAD-001..005, ERR-RECON-001..003, ERR-SYS-001..002, each with
+  category, source, description, taxonomy class and default action.
+- Verified programmatically: 16 of 16 Appendix B codes classified,
+  registry exactly the 20 Appendix J codes in order, backoff ranges
+  recomputed from the formula for both profiles, all cross-referenced
+  files exist. Proposed values (retry profiles, breaker thresholds,
+  SLAs) are labelled as such with open questions OQ-ERR-1..7 by owner.
+- No Day 9 work pulled forward: D5 reconciliation and data quality
+  rules remain Day 9. 1C and 1D rest today per the staggered map.
