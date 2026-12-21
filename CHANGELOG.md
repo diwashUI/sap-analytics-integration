@@ -253,3 +253,50 @@ Daily progress log for Project 1B. One entry per project day (Dec 13–27, 2026)
   SLAs) are labelled as such with open questions OQ-ERR-1..7 by owner.
 - No Day 9 work pulled forward: D5 reconciliation and data quality
   rules remain Day 9. 1C and 1D rest today per the staggered map.
+
+## Day 9 — Dec 21, 2026: Reconciliation Logic & Data Quality, D5 Complete
+
+- Wrote `docs/REC_Dimensions_Tolerances_v1.md`: the four D5
+  dimensions measured per SRC-001..012 to DST-001..012 domain pair,
+  sliced by company code, plant and fiscal period, joined on natural
+  key plus lineage_ref. Completeness >99.5% (zero unexplained missing
+  records at batch close), Accuracy >99.9% (GST CGST/SGST/IGST
+  components compared separately, 0.01 INR per-document rounding
+  allowance proposed), Timeliness >98% inside the 4-hour freshness
+  promise with calendar deferrals flagged, Consistency 100% across
+  the D3 cross-domain tie-outs. Validity >99% and uniqueness 100%
+  are enforced as supporting gates through the data quality rules,
+  a design decision recorded in the file.
+- Wrote `docs/REC_Report_Specifications_v1.md`: batch report as the
+  gate record (PASS, PASS WITH HOLDS, FAIL with one automatic
+  re-extraction before a human case opens), daily report with the
+  six-figure scoreboard, 12-domain table, tie-outs and exception
+  ageing, and monthly period attestation whose sign-off stays
+  blocked while any ERR-RECON-002 or ERR-RECON-003 is open. The
+  Appendix D template field list is not printed in the available
+  brief material, so the field lists are labelled a proposed
+  implementation of the template, not brief fact.
+- Wrote `docs/REC_DataQuality_Rules_v1.md`: 30 rules, five each in
+  null, format, range, referential, cross-field and business
+  categories (brief minimum 25), each with ID, domain scope,
+  severity and an action mapped to a D4 registry code (quarantine,
+  master-data hold with auto-replay, assignment-only quarantine,
+  load with quality flag where suppressing the record would hide a
+  business fact). Rule governance: versioned with mappings, hit
+  rates trended in the daily report, no operator disable.
+- Compiled `docs/D5_Reconciliation_DataQuality_v1.md`: design
+  position (independent evidence, per-slice verdicts, exceptions
+  name SAP documents, automation first), automated workflow from
+  control-total capture to re-proof after resolution, and
+  exception-based human intervention thresholds with owners.
+- Verified programmatically: 30 DQ rules with unique IDs, five per
+  category, severity and action on every rule; four dimensions and
+  all six DAMA targets present and consistent across D5 and
+  companions; three report specifications present; all referenced
+  files resolve; SRC-001..012, ERR-RECON-001..003 and GST/lineage
+  coverage present; worked-example arithmetic recomputed against
+  D3 (778,000.00 + 140,000.00 IGST = 918,000.00 gross; ML to
+  Inventory 45,210.000 KG and 27,973,687.50 INR). Proposed values
+  are labelled with open questions by owner in D5 section 8.
+- No Day 10 work pulled forward: D6 monitoring panels, logging
+  standard and alert rules remain Day 10.

@@ -154,11 +154,12 @@ Head of Internal Audit, evaluates).
 
 ## 5. Worked example (D2/D3 example records)
 
-Sales order example from D3: net 800,000.00 INR, CGST 72,000.00,
-SGST 72,000.00, IGST 0.00, gross 918,000.00. Accuracy passes only if
-all four components match individually; gross 918,000.00 with CGST
-144,000.00 and SGST 0.00 would pass a total check and fail this
-design, correctly, because the GST split is wrong (C8). Material
+Sales order example from D3 (MAP-SO-002): net 778,000.00 INR, CGST
+0.00, SGST 0.00, IGST 140,000.00, gross 918,000.00. Accuracy passes
+only if all four components match individually; gross 918,000.00
+with CGST 70,000.00, SGST 70,000.00 and IGST 0.00 would pass a total
+check and fail this design, correctly, because the GST split is
+wrong (C8). Material
 Ledger to Inventory: 45,210.000 KG and 27,973,687.50 INR agree on
 both sides in the D3 examples, so that consistency tie-out passes
 exactly. A hypothetical second run loading the same sales order

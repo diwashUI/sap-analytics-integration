@@ -73,15 +73,20 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 8 of 15 (Dec 20, 2026): D1, D2, D3 and D4 complete. D4 Error
-Handling and Retry Framework (`docs/D4_Error_Handling_Retry_v1.md`)
-classifies every failure as TRANSIENT, PERMANENT, DATA QUALITY or
-SYSTEM, specifies backoff with jitter, retry budgets, calendar
-guards and per-domain circuit breakers, designs the per-domain DLQ
-with approved replay, and defines the full 20-code ERR registry from
-brief Appendix J. Companion specs: `docs/ERR_Taxonomy_Classification_v1.md`,
-`docs/ERR_Retry_CircuitBreaker_v1.md`, `docs/ERR_DLQ_Notification_v1.md`.
-Next: D5 Reconciliation Logic and Data Quality Checks (Day 9).
+Day 9 of 15 (Dec 21, 2026): D1, D2, D3, D4 and D5 complete. D5
+Reconciliation Logic and Data Quality Checks
+(`docs/D5_Reconciliation_DataQuality_v1.md`) measures Completeness
+(>99.5%), Accuracy (>99.9%), Timeliness (>98%) and Consistency (100%)
+per SRC to DST domain pair, with validity (>99%) and uniqueness
+(100%) as supporting gates, specifies batch, daily and monthly
+reconciliation reports, and defines 30 data quality rules across
+null, format, range, referential, cross-field and business
+categories. Reconciliation is automated with exception-based human
+intervention; breaks carry ERR-RECON codes and SAP document lineage.
+Companion specs: `docs/REC_Dimensions_Tolerances_v1.md`,
+`docs/REC_Report_Specifications_v1.md`,
+`docs/REC_DataQuality_Rules_v1.md`.
+Next: D6 Monitoring and Alerting Dashboard Specification (Day 10).
 See [CHANGELOG.md](CHANGELOG.md) for daily progress.
 
 ## Sources and templates
