@@ -1,0 +1,45 @@
+{
+  "title": "Integration Bridge Operations (D6 MON-001..012)",
+  "uid": "bridge-mon-v1",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "timezone": "Asia/Kolkata",
+  "tags": [
+    "integration-bridge",
+    "d6",
+    "monitoring"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "domain",
+        "type": "query",
+        "query": "label_values(records_processed_total, domain)",
+        "multi": true,
+        "includeAll": true
+      },
+      {
+        "name": "company_code",
+        "type": "query",
+        "query": "label_values(records_processed_total, company_code)",
+        "multi": true,
+        "includeAll": true
+      }
+    ]
+  },
+  "panels": [
+    {"id": 1, "title": "MON-001 Pipeline Health Overview", "type": "stat", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "max by (domain) (time() - last_successful_load_timestamp)"}], "fieldConfig": {"defaults": {"unit": "s", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 7200}, {"color": "red", "value": 14400}]}}, "overrides": []}, "description": "D6 spec: docs/MON_Dashboard_Panels_v1.md MON-001"},
+    {"id": 2, "title": "MON-002 Throughput (Records/Sec)", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "sum by (domain, operation) (rate(records_processed_total[5m]))"}], "fieldConfig": {"defaults": {"unit": "reqps", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}}, "overrides": []}, "description": "D6 spec: docs/MON_Dashboard_Panels_v1.md MON-002"},
+    {"id": 3, "title": "MON-003 Latency Distribution", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum by (le, service) (rate(api_duration_seconds_bucket[5m])))"}], "fieldConfig": {"defaults": {"unit": "s", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 5}]}}, "overrides": []}, "description": "D6 spec: docs/MON_Dashboard_Panels_v1.md MON-003"},
+    {"id": 4, "title": "MON-004 Error Rate (%)", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "sum by (error_class, domain) (rate(errors_total[5m])) / sum by (domain) (rate(requests_total[5m])) * 100"}], "fieldConfig": {"defaults": {"unit": "percent", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 5}]}}, "overrides": []}, "description": "D6 spec: docs/MON_Dashboard_Panels_v1.md MON-004"},
+    {"id": 5, "title": "MON-005 DLQ Depth", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "sum by (domain) (kafka_consumer_group_lag{topic=~'.*dlq.*'})"}], "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 500}]}}, "overrides": []}, "description": "D6 spec: docs/MON_Dashboard_Panels_v1.md MON-005"},
+    {"id": 6, "title": "MON-006 Reconciliation Status", "type": "table", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "max by (domain) (reconciliation_status)"}], "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}}, "overrides": []}, "description": "D6 spec: docs/MON_Dashboard_Panels_v1.md MON-006"},
+    {"id": 7, "title": "MON-007 SAP System Health", "type": "gauge", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0, "y": 24, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "sap_rfc_pool_utilisation"}], "fieldConfig": {"defaults": {"unit": "percent", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 80}, {"color": "red", "value": 90}]}}, "overrides": []}, "description": "D6 spec: docs/MON_Dashboard_Panels_v1.md MON-007"},
+    {"id": 8, "title": "MON-008 FinSight API Health", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12, "y": 24, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "finsight_rate_limit_remaining"}], "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}}, "overrides": []}, "description": "D6 spec: docs/MON_Dashboard_Panels_v1.md MON-008"},
+    {"id": 9, "title": "MON-009 Data Freshness", "type": "bargauge", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0, "y": 32, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "time() - max by (domain) (last_successful_load_timestamp)"}], "fieldConfig": {"defaults": {"unit": "s", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 7200}, {"color": "red", "value": 14400}]}}, "overrides": []}, "description": "D6 spec: docs/MON_Dashboard_Panels_v1.md MON-009"},
+    {"id": 10, "title": "MON-010 Resource Utilisation", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12, "y": 32, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "max(node_cpu_utilisation, node_memory_utilisation, node_disk_utilisation)"}], "fieldConfig": {"defaults": {"unit": "percent", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 90}]}}, "overrides": []}, "description": "D6 spec: docs/MON_Dashboard_Panels_v1.md MON-010"},
+    {"id": 11, "title": "MON-011 Kafka Consumer Lag", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0, "y": 40, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "sum by (topic, partition) (kafka_consumer_group_lag)"}], "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 10000}, {"color": "red", "value": 50000}]}}, "overrides": []}, "description": "D6 spec: docs/MON_Dashboard_Panels_v1.md MON-011"},
+    {"id": 12, "title": "MON-012 Circuit Breaker Status", "type": "stat", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12, "y": 40, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "circuit_breaker_state"}], "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}}, "overrides": []}, "description": "D6 spec: docs/MON_Dashboard_Panels_v1.md MON-012"}
+  ]
+}
