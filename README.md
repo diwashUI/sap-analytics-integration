@@ -48,6 +48,7 @@ Plus a 10–15 slide presentation deck on Day 15.
 ├── diagrams/                  # C4 / data-flow diagrams (Draw.io XML + PNG, Mermaid)
 ├── api-specs/                 # OpenAPI 3.0 YAML + Postman collection
 ├── mappings/                  # MAP_{Domain}_{version}.md field mapping specs
+├── monitoring/                # Grafana dashboard JSON (MON-001..012, Day 10)
 ├── tests/                     # TST_* test scenarios + traceability matrix
 ├── stakeholder/               # D9 audience documents
 └── presentation/              # Day 15 defence deck
@@ -73,20 +74,22 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 9 of 15 (Dec 21, 2026): D1, D2, D3, D4 and D5 complete. D5
-Reconciliation Logic and Data Quality Checks
-(`docs/D5_Reconciliation_DataQuality_v1.md`) measures Completeness
-(>99.5%), Accuracy (>99.9%), Timeliness (>98%) and Consistency (100%)
-per SRC to DST domain pair, with validity (>99%) and uniqueness
-(100%) as supporting gates, specifies batch, daily and monthly
-reconciliation reports, and defines 30 data quality rules across
-null, format, range, referential, cross-field and business
-categories. Reconciliation is automated with exception-based human
-intervention; breaks carry ERR-RECON codes and SAP document lineage.
-Companion specs: `docs/REC_Dimensions_Tolerances_v1.md`,
-`docs/REC_Report_Specifications_v1.md`,
-`docs/REC_DataQuality_Rules_v1.md`.
-Next: D6 Monitoring and Alerting Dashboard Specification (Day 10).
+Day 10 of 15 (Dec 22, 2026): D1, D2, D3, D4, D5 and D6 complete. D6
+Monitoring and Alerting Dashboard Specification
+(`docs/D6_Monitoring_Alerting_v1.md`) specifies the 12 panels
+MON-001..012 with Appendix F sources, metrics, refresh intervals
+and thresholds (freshness yellow above 2 hours stale, red above
+4 hours against the 4-hour promise), a structured JSON logging
+standard with 12 mandatory fields including `correlation_id`, and
+20 alert rules across P1-P4 with D4 channels, SLAs and safe
+automated actions, plus Prometheus, Grafana, ELK and PagerDuty
+configuration details. Bonus artifact:
+`monitoring/MON_Grafana_Dashboard_v1.json`, an importable Grafana
+dashboard with the same 12 panels. Companion specs:
+`docs/MON_Dashboard_Panels_v1.md`,
+`docs/MON_Logging_Standard_v1.md`,
+`docs/MON_Alert_Rules_Stack_v1.md`.
+Next: D7 Integration Testing Plan (Day 11).
 See [CHANGELOG.md](CHANGELOG.md) for daily progress.
 
 ## Sources and templates

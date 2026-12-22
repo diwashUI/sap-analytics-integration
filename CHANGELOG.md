@@ -300,3 +300,55 @@ Daily progress log for Project 1B. One entry per project day (Dec 13–27, 2026)
   are labelled with open questions by owner in D5 section 8.
 - No Day 10 work pulled forward: D6 monitoring panels, logging
   standard and alert rules remain Day 10.
+
+## Day 10 — Dec 22, 2026: Monitoring & Alerting Dashboard Specification, D6 Complete
+
+- Wrote `docs/MON_Dashboard_Panels_v1.md`: the 12 panels
+  MON-001..012 with the brief Appendix F titles, metric queries,
+  refresh intervals (30s/15s/15s/15s/30s/5m/30s/30s/60s/15s/15s/5s)
+  and thresholds, plus proposed visualisations, label sets and
+  drill-downs. Freshness stays one figure set with D1/D5: yellow
+  above 2 hours stale, red above 4 hours against the 4-hour
+  promise, D5 exception beyond 8 hours outside calendar deferral.
+  Calendar states render grey and never page, per D4.
+- Wrote `docs/MON_Logging_Standard_v1.md`: structured JSON logging
+  with 12 mandatory fields including `correlation_id` (the other
+  11 labelled a proposed list derived from D1 lineage, D2 error
+  schema and D4/D5 reporting), a closed optional-field list, level
+  and sampling rules (WARN and above never sampled), and ELK ingest
+  validation with a quarantine index for malformed lines. No
+  payloads, amounts or secrets are logged.
+- Wrote `docs/MON_Alert_Rules_Stack_v1.md`: 20 alert rules
+  (brief minimum 15), P1 x5, P2 x8, P3 x5, P4 x2, each with
+  condition, channel and automated action limited to the safe
+  D4/D5 behaviours (grouping, calendar silencing, governor
+  shedding, concurrency halving, one token refresh, one automatic
+  re-extraction, exception-case creation). Channels and SLAs are
+  D4's matrix unchanged. Includes Prometheus, Grafana, ELK,
+  Alertmanager and PagerDuty configuration details, with metrics
+  and logs staying in India and alert payloads carrying no
+  financial data.
+- Added the bonus artifact
+  `monitoring/MON_Grafana_Dashboard_v1.json`: importable Grafana
+  dashboard definition with the same 12 panels, queries and
+  thresholds, provisioned from the repo so the dashboard cannot
+  drift from the specification. README repository structure
+  updated for the new `monitoring/` folder.
+- Compiled `docs/D6_Monitoring_Alerting_v1.md`: design position
+  (watch the freshness and correctness promises, one definition
+  per number, calendar never pages, actionable alerts or digest,
+  lineage in logs not metric labels), summaries, D4/D5 consistency
+  including the recorded RECONCILED/VARIANCE/BREAK mapping to D5
+  verdicts, and open questions by owner. The Appendix F MON-009
+  P3 versus MON-001 P1 freshness wording is flagged with a
+  proposed grouped-incident resolution, not silently harmonised.
+- Verified programmatically: MON-001..012 headings and summary
+  rows complete, unique and in order; 20 alert rules with P1-P4
+  all present (5/8/5/2); exactly 12 mandatory logging fields with
+  `correlation_id` among them and both JSON examples parsing with
+  all 12 present; Grafana JSON valid with 12 panels MON-001..012;
+  every referenced file resolves; freshness, RFC pool (45 of 50),
+  MPLS budget (112.5 Mbps) and ERR-RECON-003 figures consistent
+  with D4/D5.
+- No Day 11 work pulled forward: D7 integration testing scenarios
+  remain Day 11.
