@@ -32,7 +32,7 @@ Nine deliverables are built up day by day:
 | D4 | Error Handling & Retry Framework | Day 8 |
 | D5 | Reconciliation Logic & Data Quality Checks | Day 9 |
 | D6 | Monitoring & Alerting Dashboard Specification (12 panels) | Day 10 |
-| D7 | Integration Testing Plan (25 scenarios) | Day 11 |
+| D7 | Integration Testing Plan (32 scenarios, brief minimum 25) | Day 11 |
 | D8 | Deployment Runbook & Rollback Procedure | Day 12 |
 | D9 | Stakeholder Communication Plan (CFO, Client IT, Platform Engineering) | Day 13 |
 
@@ -74,22 +74,25 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 10 of 15 (Dec 22, 2026): D1, D2, D3, D4, D5 and D6 complete. D6
-Monitoring and Alerting Dashboard Specification
-(`docs/D6_Monitoring_Alerting_v1.md`) specifies the 12 panels
-MON-001..012 with Appendix F sources, metrics, refresh intervals
-and thresholds (freshness yellow above 2 hours stale, red above
-4 hours against the 4-hour promise), a structured JSON logging
-standard with 12 mandatory fields including `correlation_id`, and
-20 alert rules across P1-P4 with D4 channels, SLAs and safe
-automated actions, plus Prometheus, Grafana, ELK and PagerDuty
-configuration details. Bonus artifact:
-`monitoring/MON_Grafana_Dashboard_v1.json`, an importable Grafana
-dashboard with the same 12 panels. Companion specs:
-`docs/MON_Dashboard_Panels_v1.md`,
-`docs/MON_Logging_Standard_v1.md`,
-`docs/MON_Alert_Rules_Stack_v1.md`.
-Next: D7 Integration Testing Plan (Day 11).
+Day 11 of 15 (Dec 23, 2026): D1, D2, D3, D4, D5, D6 and D7
+complete. D7 Integration Testing Plan
+(`docs/D7_Integration_Testing_Plan_v1.md`) specifies 32 test
+scenarios (brief minimum 25, 30+ Test Tactician threshold):
+12 functional TST-FNC-001..012, 6 non-functional
+TST-NFR-001..006, 6 failure-injection TST-FLR-001..006,
+4 security TST-SEC-001..004 and 4 reconciliation
+TST-REC-001..004, each in a standardised format (objective,
+preconditions, test data, steps, expected result, pass/fail
+criteria, traceability), with 16 synthetic test data sets
+TD-01..TD-16 and a traceability matrix mapping every scenario
+to deliverables, requirements and D4 error classes. Scenario
+files live under `tests/` (`TST_Functional_v1.md`,
+`TST_NonFunctional_v1.md`, `TST_FailureInjection_v1.md`,
+`TST_Security_v1.md`, `TST_Reconciliation_v1.md`,
+`TST_TestData_Traceability_v1.md`). This is an executable plan,
+not a claim tests have run: no real SAP system is available,
+and proposed test infrastructure is labelled as such.
+Next: D8 Deployment Runbook (Day 12).
 See [CHANGELOG.md](CHANGELOG.md) for daily progress.
 
 ## Sources and templates

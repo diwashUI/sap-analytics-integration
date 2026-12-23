@@ -352,3 +352,50 @@ Daily progress log for Project 1B. One entry per project day (Dec 13–27, 2026)
   with D4/D5.
 - No Day 11 work pulled forward: D7 integration testing scenarios
   remain Day 11.
+
+## Day 11 — Dec 23, 2026: Integration Testing Plan, D7 Complete
+
+- Wrote `tests/TST_Functional_v1.md`: 12 functional scenarios
+  TST-FNC-001..012 (brief minimum 10) covering all 12 source
+  and 12 destination domains, currency conversion with GST
+  breakdown preserved, plus extra fiscal-boundary and
+  idempotency/webhook scenarios numbered beyond the minimum.
+- Wrote `tests/TST_NonFunctional_v1.md` (6 scenarios
+  TST-NFR-001..006, minimum 5: freshness 4 hours, throughput
+  with proposed 3x burst, 50 RFC cap, 112.5 Mbps MPLS budget,
+  latency/timeouts, extra calendar-tolerance scenario) and
+  `tests/TST_FailureInjection_v1.md` (6 scenarios
+  TST-FLR-001..006, minimum 5: FinSight 503/504 backoff and
+  breaker, SAP disconnect resume, poison-record DLQ replay,
+  platform outage, 429/token expiry, extra partial-batch and
+  concurrent-modification scenario).
+- Wrote `tests/TST_Security_v1.md` (4 scenarios
+  TST-SEC-001..004, minimum 3: OAuth scopes, tenant and SAP
+  least-privilege isolation, encryption/rotation/log
+  redaction/residency, extra webhook signature and lineage
+  tamper scenario) and `tests/TST_Reconciliation_v1.md`
+  (4 scenarios TST-REC-001..004, minimum 2: zero-break batch,
+  daily/monthly variance versus BREAK, extra GST-break and
+  missing-record recovery scenarios). All 32 scenarios use one
+  standardised format; the Appendix G field list is not in the
+  available brief material, so the format is labelled proposed.
+- Wrote `tests/TST_TestData_Traceability_v1.md`: 16 synthetic
+  test data sets TD-01..TD-16 (proposed shapes, no production
+  data) and a traceability matrix mapping all 32 scenarios to
+  deliverables D1-D6, NFRs, endpoints/mappings and D4 error
+  classes, with extra scenarios marked.
+- Compiled `docs/D7_Integration_Testing_Plan_v1.md`: strategy,
+  scenario summary (32 total, 7 extra, 30+ Test Tactician
+  threshold), test data/environment, traceability coverage,
+  proposed execution order and entry/exit criteria, open
+  questions by owner. Honest limit stated: executable plan,
+  tests not run, no real SAP system available.
+- Verified programmatically: 32 scenario IDs complete, unique
+  and sequential per category (12/6/6/4/4); standard format
+  fields present in every scenario; traceability matrix rows
+  cover all 32 scenarios exactly once; all 12 SRC and 12 DST
+  domains covered functionally; all 20 ERR registry codes
+  exercised; internal file references resolve; existing
+  OpenAPI YAML and JSON artifacts still parse.
+- No Day 12 work pulled forward: D8 deployment runbook remains
+  Day 12.
