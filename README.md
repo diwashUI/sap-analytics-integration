@@ -74,25 +74,23 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 11 of 15 (Dec 23, 2026): D1, D2, D3, D4, D5, D6 and D7
-complete. D7 Integration Testing Plan
-(`docs/D7_Integration_Testing_Plan_v1.md`) specifies 32 test
-scenarios (brief minimum 25, 30+ Test Tactician threshold):
-12 functional TST-FNC-001..012, 6 non-functional
-TST-NFR-001..006, 6 failure-injection TST-FLR-001..006,
-4 security TST-SEC-001..004 and 4 reconciliation
-TST-REC-001..004, each in a standardised format (objective,
-preconditions, test data, steps, expected result, pass/fail
-criteria, traceability), with 16 synthetic test data sets
-TD-01..TD-16 and a traceability matrix mapping every scenario
-to deliverables, requirements and D4 error classes. Scenario
-files live under `tests/` (`TST_Functional_v1.md`,
-`TST_NonFunctional_v1.md`, `TST_FailureInjection_v1.md`,
-`TST_Security_v1.md`, `TST_Reconciliation_v1.md`,
-`TST_TestData_Traceability_v1.md`). This is an executable plan,
-not a claim tests have run: no real SAP system is available,
-and proposed test infrastructure is labelled as such.
-Next: D8 Deployment Runbook (Day 12).
+Day 12 of 15 (Dec 24, 2026): D1, D2, D3, D4, D5, D6, D7 and D8
+complete. D8 Deployment Runbook
+(`docs/D8_Deployment_Runbook_v1.md`) specifies a 20-item
+pre-deployment checklist PRE-001..020 (brief minimum 15), numbered
+deployment steps 0-10 with durations and copy-pasteable commands
+(about 75 minutes, proposed Kubernetes/Helm on AWS Mumbai), 14
+post-deployment verification checks VER-001..014 (brief minimum
+10), a rollback decision matrix RB-01..08 with named authority and
+maximum decision times, a timed rollback at about 12 minutes
+against the brief under-15-minute target, escalation contacts and
+maintenance windows. Supporting detail lives in
+`docs/DEP_PreDeployment_Checklist_v1.md`,
+`docs/DEP_Deployment_Steps_v1.md` and
+`docs/DEP_Verification_Rollback_v1.md`. Honest limit: commands and
+rollback are designed for rehearsal in staging, not executed
+against a real SAP, FinSight or AWS system.
+Next: D9 Stakeholder Communication Plan (Day 13).
 See [CHANGELOG.md](CHANGELOG.md) for daily progress.
 
 ## Sources and templates

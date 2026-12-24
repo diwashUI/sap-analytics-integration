@@ -399,3 +399,42 @@ Daily progress log for Project 1B. One entry per project day (Dec 13–27, 2026)
   OpenAPI YAML and JSON artifacts still parse.
 - No Day 12 work pulled forward: D8 deployment runbook remains
   Day 12.
+
+## Day 12 — Dec 24, 2026: Deployment Runbook & Rollback, D8 Complete
+
+- Wrote `docs/DEP_PreDeployment_Checklist_v1.md`: deployment window
+  rules (proposed non-maintenance Saturday 10:00-14:00 IST, hypercare
+  to 18:00, avoiding SAP batch RGGBS000 01:00-04:30 and both
+  maintenance windows) and a 20-item checklist PRE-001..020
+  (brief minimum 15) across change control, SAP readiness, FinSight
+  and platform readiness, and network/monitoring/audit, each with a
+  persona owner and evidence required, plus go/no-go and freeze rules.
+- Wrote `docs/DEP_Deployment_Steps_v1.md`: numbered steps 0-10 with
+  durations (about 75 minutes total) and copy-pasteable commands
+  against a proposed Kubernetes/Helm implementation on AWS Mumbai:
+  pause intake, snapshot, deploy config, Transformation Engine, API
+  Gateway and Reconciliation, Scheduler still paused, smoke checks,
+  resume intake in domain order from recorded ODP checkpoints,
+  enable reconciliation and alerts, close out. Proposed names are
+  labelled proposed; nothing has run against a real system.
+- Wrote `docs/DEP_Verification_Rollback_v1.md`: 14 post-deployment
+  checks VER-001..014 (brief minimum 10), rollback decision matrix
+  RB-01..08 with triggers, actions, named authority and maximum
+  decision times, a timed rollback procedure at about 12 minutes
+  against the brief under-15-minute target, data rules (checkpoints
+  not rewound, idempotent re-send, quarantine by batch ID, DLQ
+  preserved), escalation contacts for the six brief personas with
+  contact details honestly TBC, and the maintenance windows
+  reference. Rollback is designed and to be rehearsed in staging,
+  not claimed as executed live.
+- Compiled `docs/D8_Deployment_Runbook_v1.md`: design position,
+  window/checklist, deployment, verification, rollback, escalation
+  and maintenance summaries, consistency with D1-D7, open questions
+  by owner.
+- Verified programmatically: PRE-001..020, VER-001..014 and
+  RB-01..08 complete, unique and sequential with matching table
+  rows; referenced files resolve; brief figures consistent
+  (45 RFC pool of 50 cap, 112.5 Mbps budget, batch and maintenance
+  windows, 4-hour freshness, correlation_id logging).
+- No Day 13 work pulled forward: D9 stakeholder documents remain
+  Day 13.
