@@ -190,7 +190,60 @@ trends, and certificate and secret rotation on the schedule agreed at
 deployment. SAP Basis effort after go-live is mainly watching RFC usage
 during the first two month-ends and approving any new CDS view transports.
 
-## 8. Open questions for Meridian IT
+## 8. Initial load and cutover sequence
+
+Go-live is not one switch. The recommended sequence, detailed in D8, is:
+first, master data and hierarchies (vendors, customers, cost and profit
+centre trees from SETNODE and SETLEAF), because transactions that reference
+missing masters are held in the exception queue by design; second, opening
+balances and the current fiscal period for the ledger domains, reconciled
+to zero unexplained breaks before anything else loads; third, transactional
+delta for general ledger, payables and receivables, watched for one full
+business day including a nightly batch cycle; fourth, the remaining domains
+in the priority order fixed in D1, with inventory and fixed assets last
+because they tolerate daily cadence if the link is busy. Historical backfill
+beyond the current period is a separate, off-hours exercise with its own
+reconciliation, and should not be allowed to delay the freshness promise
+for current data. Each stage has a stop point: if reconciliation breaks
+cannot be explained, the next stage does not start, and the CFO summary's
+freshness promise applies only to domains that have passed their stage.
+That staging is also the answer to a delayed CDS transport (RSK-15): domains
+that can extract through OData or RFC go first, and CDS-dependent domains
+join when Basis transports land, without re-planning the whole programme.
+
+## 9. Operating calendar Meridian IT will live with
+
+| Rhythm | Event | Bridge behaviour | Human action |
+|---|---|---|---|
+| Every 30 minutes | ODP delta cycle per provider | Extract, transform, load, reconcile per batch | None unless alerted |
+| Nightly 01:00 to 04:30 IST | SAP batch RGGBS000 | Extraction held by calendar guard, then prioritised catch-up | None; freshness alerts account for the hold |
+| Daily, morning | Daily reconciliation report | Completeness, accuracy, timeliness, consistency verdicts | Finance/Audit review by exception |
+| 2nd and 4th Saturday 22:00 to 06:00 IST | SAP maintenance | Held, buffered, auto-resume from checkpoints | Basis confirms window end if it overruns |
+| 1st Sunday 02:00 to 06:00 IST | FinSight maintenance | Loads buffered in Kafka, breaker open, auto-resume | Platform confirms window end if it overruns |
+| Month-end close | Volume surge, close reporting | Priority lanes for ledger domains, low-priority domains may shed to daily | VP IT and CFO agree any freshness exception in advance |
+| Monthly | Operations review | Freshness, break, DLQ and alert trends from D6 panels | Client IT, Finance, platform |
+
+The point of the calendar is that almost everything is automatic, and the
+human moments are predictable: a morning report, a monthly review, and
+exceptions that arrive with a correlation ID and a named owner instead of a
+vague complaint that the numbers look wrong.
+
+## 10. Training and handover artifacts
+
+Handover includes this document set (D1 to D9), the OpenAPI contracts and
+Postman collections, the Grafana dashboard JSON for MON-001 to MON-012, the
+32-scenario test plan with its traceability matrix, and the D8 runbook with
+checklists and rollback matrix. Suggested enablement, to be scheduled with
+VP IT: a half-day session for Basis on extraction behaviour, governor limits
+and the kill switch; a half-day for the operations team on the dashboard,
+alert severities and DLQ inspection and replay rules; and a one-hour session
+for Finance and Internal Audit on reading the reconciliation reports and
+walking lineage from a FinSight record back to its SAP document. Nobody
+should need to read all nine deliverables; each persona's primary document
+is named in the stakeholder matrix, and this handoff points to the section
+that matters for each reader.
+
+## 11. Open questions for Meridian IT
 
 1. Which ODP delta providers already exist for the 12 domains, and which
    need custom CDS views? (Owner: Priya Deshmukh. Blocks schedule, RSK-15.)
@@ -207,7 +260,7 @@ during the first two month-ends and approving any new CDS view transports.
 7. Whether SNC is required for RFC, and certificate ownership if so.
    (Owner: Priya Deshmukh.)
 
-## 9. What success looks like at handover
+## 12. What success looks like at handover
 
 Handover is complete when: the 32 D7 test scenarios pass in staging
 (including failure injection and security), the D8 verification checks pass

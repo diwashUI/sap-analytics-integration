@@ -142,7 +142,31 @@ will align the spec; discovering it in staging costs a test cycle.
    exception-queue age on MON-005, and Operations will ask why. That is
    correct behaviour, and it is better agreed now than explained later.
 
-## 6. Decisions requested from platform
+## 6. Observability and versioning expectations
+
+Every load request carries a correlation ID that also appears in Bridge
+logs (12 mandatory JSON fields, D6), in reconciliation reports and in any
+dead-letter entry, so a single identifier joins the client, Bridge and
+platform views of the same record. If FinSight can echo that ID in
+responses, webhooks and its own logs, incident triage becomes a lookup
+instead of a meeting. Freshness is measured end to end (SAP posting time to
+FinSight visibility) on MON-001 and MON-009, with yellow above 2 hours
+stale and red above 4 hours; platform-side latency inside that budget is
+visible separately so neither side has to guess where time went.
+
+Versioning follows the contract rules in D2: additive changes (new optional
+fields, new endpoints) ship without a version bump and the Bridge tolerates
+unknown fields; breaking changes (removed or renamed fields, changed
+semantics, tightened validation) require a new major path version and a
+deprecation window agreed with client IT, because the Bridge is deployed on
+a client change calendar with SAP maintenance windows, not on platform's
+release train. Schema changes to GST, currency or fiscal-period fields are
+treated as breaking by definition, however small they look, because D3
+mappings and D5 reconciliation compare those values exactly. A contract
+change log entry per release, even a one-liner, would prevent the most
+expensive class of integration incident: the silent semantic change.
+
+## 7. Decisions requested from platform
 
 1. Ratify or correct the 12 destination domains mirroring the source domains.
 2. Confirm OAuth scope names, token lifetime and refresh behaviour.
