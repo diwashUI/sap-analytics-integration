@@ -438,3 +438,37 @@ Daily progress log for Project 1B. One entry per project day (Dec 13–27, 2026)
   windows, 4-hour freshness, correlation_id logging).
 - No Day 13 work pulled forward: D9 stakeholder documents remain
   Day 13.
+
+## Day 13 — Dec 25, 2026: Stakeholder Communication Documents, D9 Complete
+
+- Wrote `stakeholder/STK_CFO_Executive_Summary_v1.md` (943 words, about
+  2 pages, target 1-2): 24-hour to 4-hour freshness promise (83%
+  improvement, typical about 1 hour for GL/AP/AR), quantified value
+  with no invented ROI figure, simplified Mermaid visual, trust
+  controls in plain words, top 3 risks with mitigations, three
+  decisions requested. No SAP table names or endpoint IDs, checked.
+- Wrote `stakeholder/STK_ClientIT_Technical_Handoff_v1.md` (2,559
+  words, about 5.4 pages, target 5-8): SAP changes and CAB items,
+  least-privilege authorisation requirements with exact objects left
+  to Basis, network/firewall flows, performance impact against the
+  50 RFC / 30-minute ODP / 112.5 Mbps limits, audit and reconciliation
+  controls, security, deployment and rollback, support model, staged
+  cutover, operating calendar, training artifacts, open questions
+  with owners, handover success criteria.
+- Wrote `stakeholder/STK_Platform_Design_Review_v1.md` (1,596 words,
+  about 3.4 pages, target 3-5): destination-mirroring decision to
+  ratify, OAuth 2.0 flow and auth error behaviour, throughput and
+  loader behaviour, Appendix B error contract, six known limitations
+  stated up front, observability and versioning expectations, six
+  decisions requested from platform.
+- Compiled `docs/D9_Stakeholder_Communication_v1.md`: communication
+  approach, document index, cross-reference review table checking
+  figures and IDs across D1 to D9, honest limits, consolidated open
+  questions. Appendix H templates not in available brief material,
+  labelled as such.
+- Verified programmatically: word counts inside page targets, CFO
+  document free of table names/endpoint IDs/jargon list, all cited
+  RSK IDs exist in the risk register, all six personas named, key
+  figures consistent (4-hour freshness, 112.5 Mbps, 50 RFC, 30-minute
+  ODP, 2.1M transactions/month).
+- No Day 14 work pulled forward: QA and polish remain Day 14.

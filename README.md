@@ -74,23 +74,21 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 12 of 15 (Dec 24, 2026): D1, D2, D3, D4, D5, D6, D7 and D8
-complete. D8 Deployment Runbook
-(`docs/D8_Deployment_Runbook_v1.md`) specifies a 20-item
-pre-deployment checklist PRE-001..020 (brief minimum 15), numbered
-deployment steps 0-10 with durations and copy-pasteable commands
-(about 75 minutes, proposed Kubernetes/Helm on AWS Mumbai), 14
-post-deployment verification checks VER-001..014 (brief minimum
-10), a rollback decision matrix RB-01..08 with named authority and
-maximum decision times, a timed rollback at about 12 minutes
-against the brief under-15-minute target, escalation contacts and
-maintenance windows. Supporting detail lives in
-`docs/DEP_PreDeployment_Checklist_v1.md`,
-`docs/DEP_Deployment_Steps_v1.md` and
-`docs/DEP_Verification_Rollback_v1.md`. Honest limit: commands and
-rollback are designed for rehearsal in staging, not executed
-against a real SAP, FinSight or AWS system.
-Next: D9 Stakeholder Communication Plan (Day 13).
+Day 13 of 15 (Dec 25, 2026): D1 to D9 all complete. D9 Stakeholder
+Communication Plan (`docs/D9_Stakeholder_Communication_v1.md`) indexes
+three audience documents in `stakeholder/`: CFO executive summary
+(943 words, about 2 pages, 24-hour to 4-hour freshness promise, top 3
+risks, no invented ROI figure), client IT technical handoff (2,559
+words, about 5.4 pages: SAP changes, network/firewall, performance
+impact, authorisation requirements, support model, cutover sequence,
+operating calendar), and platform engineering design review (1,596
+words, about 3.4 pages: API contracts, OAuth flow, throughput,
+limitations, decisions requested). Cross-reference review checked
+figures and IDs across D1 to D9. Honest limit: design-stage documents
+for a fictional client, no real SAP, FinSight or network touched;
+unknowns are open questions with named owners, not invented values.
+Next: Day 14 QA, polish and cross-reference check (Dec 26), then
+Day 15 presentation and submission (Dec 27).
 See [CHANGELOG.md](CHANGELOG.md) for daily progress.
 
 ## Sources and templates
