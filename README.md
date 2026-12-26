@@ -44,6 +44,8 @@ Plus a 10–15 slide presentation deck on Day 15.
 .
 ├── README.md                  # this file
 ├── CHANGELOG.md               # daily progress log, one entry per day
+├── .spectral.yaml             # OpenAPI lint ruleset (Spectral, zero errors)
+├── .gitignore
 ├── docs/                      # D1–D9 deliverables + Day 1 discovery documents
 ├── diagrams/                  # C4 / data-flow diagrams (Draw.io XML + PNG, Mermaid)
 ├── api-specs/                 # OpenAPI 3.0 YAML + Postman collection
@@ -74,21 +76,21 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 13 of 15 (Dec 25, 2026): D1 to D9 all complete. D9 Stakeholder
-Communication Plan (`docs/D9_Stakeholder_Communication_v1.md`) indexes
-three audience documents in `stakeholder/`: CFO executive summary
-(943 words, about 2 pages, 24-hour to 4-hour freshness promise, top 3
-risks, no invented ROI figure), client IT technical handoff (2,559
-words, about 5.4 pages: SAP changes, network/firewall, performance
-impact, authorisation requirements, support model, cutover sequence,
-operating calendar), and platform engineering design review (1,596
-words, about 3.4 pages: API contracts, OAuth flow, throughput,
-limitations, decisions requested). Cross-reference review checked
-figures and IDs across D1 to D9. Honest limit: design-stage documents
-for a fictional client, no real SAP, FinSight or network touched;
-unknowns are open questions with named owners, not invented values.
-Next: Day 14 QA, polish and cross-reference check (Dec 26), then
-Day 15 presentation and submission (Dec 27).
+Day 14 of 15 (Dec 26, 2026): D1 to D9 all complete, QA gate passed.
+Day 14 cross-reference check (`docs/QA_Day14_Checklist_v1.md`) verified
+consistency across all 9 deliverables with evidence numbers: 12 SRC +
+12 DST endpoints, 56 counted / 68 documented mappings against Appendix A
+tables, 16 Appendix B codes and 20 ERR registry codes, 30 DQ rules,
+MON-001..012 matching the Grafana JSON, ALT-001..020, 32 test scenarios
+traced once with all ERR codes exercised, 14 Draw.io + 14 PNG diagram
+pairs, 3 Mermaid sequence diagrams, Spectral re-run zero errors and
+zero warnings, 72 commits across 14 days all attributed to @diwashUI.
+One inconsistency found and fixed: RFC wording aligned everywhere to
+47 bulkhead-allocated of the 50 cap, 3 reserved, 45 as the critical
+alert threshold. Honest limit unchanged: design-stage package for a
+fictional client, no real SAP, FinSight or network touched; unknowns
+stay open questions with named owners. Next: Day 15 presentation deck
+and submission (Dec 27).
 See [CHANGELOG.md](CHANGELOG.md) for daily progress.
 
 ## Sources and templates

@@ -472,3 +472,51 @@ Daily progress log for Project 1B. One entry per project day (Dec 13–27, 2026)
   figures consistent (4-hour freshness, 112.5 Mbps, 50 RFC, 30-minute
   ODP, 2.1M transactions/month).
 - No Day 14 work pulled forward: QA and polish remain Day 14.
+
+## Day 14 — Dec 26, 2026: QA, Polish & Cross-Reference Check
+
+- Ran the full Day 14 QA pass across all 9 deliverables and recorded
+  it in `docs/QA_Day14_Checklist_v1.md` with evidence numbers:
+  D1-D9 present (1,070-2,522 words each), D9 audience documents
+  inside page targets (943 / 2,559 / 1,596 words), 0 broken internal
+  Markdown links, 99 tracked files.
+- Architecture versus API spec: 12 SRC + 12 DST endpoints in order
+  with uniform response sets, domain names and order identical across
+  D1, D2, mappings, tests and both Postman collections (12 requests
+  each), all local $refs resolve (52 source, 49 destination), brief
+  constraints (4-hour freshness, 30-minute ODP, 112.5 Mbps budget,
+  RGGBS000 blackout, ~2.1M transactions/month) identical in D1-D9.
+- Mappings versus source tables: 56 counted mappings across the
+  brief's 10 domains (minimum 50), 68 documented including
+  Budget/Actual and Inventory, IDs unique and sequential, every
+  domain citing its Appendix A tables (all 30 tables present in the
+  repo), derived-output register still covering DST schema gaps.
+- Error, reconciliation, monitoring, tests: all 16 Appendix B codes
+  classified, exactly 20 ERR registry codes, 30 DQ rules, MON-001..012
+  matching the Grafana JSON panel for panel, ALT-001..020, 12
+  mandatory log fields including correlation_id, 32 test scenarios
+  traced exactly once with all 20 ERR codes exercised, PRE-001..020,
+  VER-001..014, RB-01..08, RSK-01..15, NFR-01..21 all sequential.
+- Diagrams: 14 Draw.io XML + 14 PNG in exact one-to-one pairs, XML
+  well-formed, PNG signatures valid; 3 Mermaid sequence diagrams
+  plus the C4 context draft present.
+- Re-ran Spectral CLI 6.17.1 on both OpenAPI specs: exit code 0,
+  zero errors and zero warnings (JSON output []), recorded in
+  `docs/API_Lint_Report_v1.md`.
+- Found and fixed one genuine inconsistency: D8 companions, D8, D9
+  and the client IT handoff called 45 the RFC pool cap, but D2
+  allocates bulkheads summing to 47 of 50 with 3 reserved and D6
+  defines 45 as the MON-007 critical alert threshold. Aligned all
+  six files to 47 allocated / 3 reserved / alert at 45. No other
+  inconsistencies found; cleared apparent mismatches are listed in
+  the QA checklist.
+- Verified commits: 69 at start of Day 14 (brief minimum 60+),
+  spread over all 13 work days Dec 13-25 at 5-6 per day, all
+  authored as Diwash Shrestha
+  <198419566+diwashUI@users.noreply.github.com>, largest commit 498
+  insertions, none over 500 lines. Day 14 adds 3 commits, 72 total
+  across 14 days. Repository structure matches the README layout
+  (README tree now also lists .spectral.yaml and .gitignore;
+  presentation/ stays empty and untracked until Day 15).
+- No Day 15 work pulled forward: presentation deck and submission
+  remain Dec 27.
