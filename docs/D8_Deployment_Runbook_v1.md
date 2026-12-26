@@ -65,8 +65,9 @@ leaving buffer for one rollback and, only if the cause is understood,
 a second attempt. Every step states its expected result; a different
 result means stop and consult the rollback matrix, not improvise.
 Resume respects the brief constraints throughout: ODP delta at most
-once per 30 minutes per provider, RFC pool capped at 45 of the 50
-connection limit, integration traffic under 112.5 Mbps (25% of the
+once per 30 minutes per provider, RFC extraction allocated 47 of the 50
+connection limit across per-domain bulkheads with 3 reserved (critical
+alert at 45), integration traffic under 112.5 Mbps (25% of the
 450 Mbps MPLS link) in business hours, all processing in AWS Mumbai
 for RBI data localisation.
 
@@ -78,7 +79,8 @@ cycle: pod health and image tag, freshness against the 4-hour
 promise (MON-001), all 12 domain checkpoints advanced, completeness
 over 99.5% (D5), GST breakdown preserved (D3), error rate and DLQ
 inside D6 thresholds with ERR codes on poison records (D4), circuit
-breakers closed, RFC at or below the 45 cap with SAP dialog users
+breakers closed, RFC at or below the 47 allocated bulkheads (critical
+alert at 45) with SAP dialog users
 unaffected, MPLS inside budget, first reconciliation report
 published with no unexplained breaks, audit lineage spot check from
 SAP document number to FinSight record, structured logs with
@@ -125,7 +127,8 @@ constraints: work moves, windows do not.
   VER-006/007 and escalation timing.
 - D5: completeness tolerance, reconciliation report and lineage
   checks VER-004/010/011.
-- D6: MON-001..012, ALT-001..020, 45 RFC pool, 112.5 Mbps budget
+- D6: MON-001..012, ALT-001..020, RFC critical alert at 45 of 50
+  (47 allocated across bulkheads per D2), 112.5 Mbps budget
   and the 12-field logging standard reused without new numbers.
 - D7: release gate PRE-003 uses the testing plan exit criteria;
   failure scenarios TST-FLR-001..006 are the rehearsal basis for

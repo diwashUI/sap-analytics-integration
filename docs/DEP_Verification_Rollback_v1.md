@@ -24,7 +24,7 @@ intake resuming, second pass after the next full delta cycle.
 | VER-005 | Amount totals and GST breakdown preserved | CGST/SGST/IGST splits match source, no rounding breaks | D3, D5 |
 | VER-006 | Error rate and DLQ depth | Inside D6 thresholds; DLQ growth only from known poison records, each with an ERR code | D4, D6 |
 | VER-007 | Circuit breakers closed for all domains | No breaker open or half-open flapping | D4 |
-| VER-008 | RFC connections | At or below 45 pool cap, SAP dialog users unaffected (Priya confirms) | D6, SM50/SM66 |
+| VER-008 | RFC connections | At or below 47 allocated bulkheads (45 is the MON-007 critical alert threshold, not the cap), SAP dialog users unaffected (Priya confirms) | D6, SM50/SM66 |
 | VER-009 | MPLS utilisation | Integration share under 112.5 Mbps in business hours | D6, network graph |
 | VER-010 | First reconciliation report published | Batch report present, breaks classified, none unexplained | D5 |
 | VER-011 | Audit lineage spot check | Sample SAP document numbers trace to FinSight records end to end | D1, D5 |

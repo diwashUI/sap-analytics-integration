@@ -44,7 +44,8 @@ where ODP providers are missing, read-only technical user, RFC/Gateway
 activation, delta initialisation), authorisation requirements stated as
 least-privilege rules with exact objects left to Basis rather than invented,
 network and firewall flows, performance impact against the three hard limits
-(50 RFC connections with a 45 pool, 30-minute ODP cadence, 112.5 Mbps MPLS
+(50 RFC connections, 47 allocated across bulkheads with critical alert
+at 45, 30-minute ODP cadence, 112.5 Mbps MPLS
 budget, batch and maintenance calendar guards), controls and reconciliation
 for Internal Audit, security summary, deployment and rollback, support
 model, staged initial load and cutover, operating calendar, training and
@@ -66,7 +67,7 @@ document contradicts the deliverable it summarises:
 |---|---|---|
 | Freshness promise | 24 hours to 4 hours worst case, about 1 hour typical for GL/AP/AR, yellow above 2 hours stale, red above 4 | D1, D5, D6 |
 | Volume | About 2.1 million SAP transactions per month, 7 plants, company codes MC01 to MC03 | Brief Part B, D1 |
-| RFC ceiling | 50 concurrent maximum, Bridge pool 45 | Brief, D1, D8 |
+| RFC ceiling | 50 concurrent maximum, 47 allocated across per-domain bulkheads, 3 reserved, critical alert at 45 | Brief, D2, D6 |
 | ODP cadence | At most once per 30 minutes per provider, checkpoint resume, no catch-up bursts | Brief, D1, D2 |
 | Network budget | 450 Mbps MPLS, integration at most 25% in business hours = 112.5 Mbps | Brief, D1 |
 | Batch and maintenance | RGGBS000 01:00 to 04:30 IST; SAP 2nd/4th Saturday 22:00 to 06:00; FinSight 1st Sunday 02:00 to 06:00 | Brief, D8 |

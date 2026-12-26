@@ -87,7 +87,8 @@ catch-up deferred to off-hours.
 The design is built around three limits from the brief, and treats them as
 hard ceilings, not targets:
 
-- **50 concurrent RFC connections maximum.** The Bridge pools at 45,
+- **50 concurrent RFC connections maximum.** The Bridge allocates 47
+  across per-domain bulkheads and reserves 3, with a critical alert at 45,
   leaving headroom so dialog users at the seven plants are never blocked by
   integration. A shared token bucket plus per-domain bulkheads mean one
   heavy domain cannot starve the others, and a kill switch pauses extraction

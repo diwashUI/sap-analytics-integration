@@ -24,7 +24,8 @@ Brief facts that constrain the window:
 - FinSight maintenance first Sunday of the month 02:00-06:00 IST.
 - ODP delta extraction at most once per 30 minutes per provider.
 - At most 50 concurrent RFC connections for integration; the design
-  pool is 45 (D6).
+  allocates 47 across per-domain bulkheads with 3 reserved (D2), and
+  45 is the MON-007 critical alert threshold, not the pool cap (D6).
 - Integration traffic at most 25% of the shared 450 Mbps MPLS link
   in business hours, i.e. 112.5 Mbps (D6).
 
@@ -65,7 +66,7 @@ TBC in the escalation table in `DEP_Verification_Rollback_v1.md`.
 |---|---|---|---|
 | PRE-006 | SAP transport(s) for CDS views / RFC functions imported to production and activated, or confirmed not needed for this release | Priya | Transport log screenshot or "none" note |
 | PRE-007 | Integration RFC user exists with least-privilege authorisations per SRC domain, password not expiring inside the window | Priya | SU01 validity screenshot, role list |
-| PRE-008 | RFC destination and gateway rules tested from the integration subnet; concurrent connection limit set to the 45 pool cap | Priya | SM59 connection test result |
+| PRE-008 | RFC destination and gateway rules tested from the integration subnet; concurrent connection limit set to the 47 allocated bulkheads (3 of 50 reserved; critical alert at 45) | Priya | SM59 connection test result |
 | PRE-009 | ODP providers for the 12 SRC domains active, delta queues healthy, last delta timestamp recorded per provider | Priya | ODQMON / provider status export |
 | PRE-010 | No SAP batch overrun forecast into the window; RGGBS000 previous run finished before 04:30 IST | Priya | Batch log for the previous night |
 

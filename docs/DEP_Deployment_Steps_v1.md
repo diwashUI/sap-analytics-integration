@@ -122,7 +122,7 @@ kubectl -n "$NS" exec deploy/transformation-engine -- \
   ./bin/kafka-topics --list | grep -E "delta|dlq"
 ```
 
-Expected: health 200, RFC ping OK within the 45-connection pool,
+Expected: health 200, RFC ping OK within the 47-connection allocated pool (critical alert at 45),
 delta and DLQ topics listed. Any failure here is fixed forward only
 if it is config-level and inside 10 minutes; otherwise rollback
 while intake is still paused and no new data has flowed, which is
@@ -146,7 +146,8 @@ kubectl -n "$NS" logs deploy/scheduler -f --tail=20   # watch first delta per do
 
 Expected: first delta per domain completes, checkpoints advance from
 the PRE-009 values, error rate stays inside D6 thresholds, RFC
-connections stay at or below the 45 pool cap, MPLS utilisation stays
+connections stay at or below the 47 allocated bulkheads (any sustained
+reading above the 45 critical threshold investigated), MPLS utilisation stays
 under the 112.5 Mbps integration budget.
 
 ## 9. Enable reconciliation reporting and alerts (5 minutes)
