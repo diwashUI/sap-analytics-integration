@@ -67,3 +67,17 @@ checks, so a separate script verified, for both specifications:
 
 All checks passed. Re-run Spectral after any change to either YAML file; a
 non-zero error count blocks the Day 14 QA gate.
+
+## Day 14 re-run (Dec 26, 2026)
+
+QA gate re-run, Spectral CLI 6.17.1, same command and ruleset as above,
+against both specifications unchanged since Day 5:
+
+```
+No results with a severity of 'error' found!
+```
+
+Exit code 0; JSON format output `[]`. **Zero errors and zero warnings**
+confirmed again on Day 14, so the API Artisan lint criterion still
+holds going into Day 15 submission. Full Day 14 checks are recorded in
+`docs/QA_Day14_Checklist_v1.md`.
