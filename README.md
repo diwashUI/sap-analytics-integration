@@ -36,7 +36,9 @@ Nine deliverables are built up day by day:
 | D8 | Deployment Runbook & Rollback Procedure | Day 12 |
 | D9 | Stakeholder Communication Plan (CFO, Client IT, Platform Engineering) | Day 13 |
 
-Plus a 10–15 slide presentation deck on Day 15.
+Plus a 14-slide presentation deck in `presentation/` (Markdown source, HTML,
+PPTX and PDF): [slides](presentation/PRES_IntegrationBridge_Slides_v1.md),
+[deck PDF](presentation/PRES_IntegrationBridge_Deck_v1.pdf).
 
 ## Repository structure
 
@@ -76,21 +78,24 @@ Plus a 10–15 slide presentation deck on Day 15.
 
 ## Status
 
-Day 14 of 15 (Dec 26, 2026): D1 to D9 all complete, QA gate passed.
-Day 14 cross-reference check (`docs/QA_Day14_Checklist_v1.md`) verified
-consistency across all 9 deliverables with evidence numbers: 12 SRC +
-12 DST endpoints, 56 counted / 68 documented mappings against Appendix A
-tables, 16 Appendix B codes and 20 ERR registry codes, 30 DQ rules,
-MON-001..012 matching the Grafana JSON, ALT-001..020, 32 test scenarios
-traced once with all ERR codes exercised, 14 Draw.io + 14 PNG diagram
-pairs, 3 Mermaid sequence diagrams, Spectral re-run zero errors and
-zero warnings, 72 commits across 14 days all attributed to @diwashUI.
-One inconsistency found and fixed: RFC wording aligned everywhere to
-47 bulkhead-allocated of the 50 cap, 3 reserved, 45 as the critical
-alert threshold. Honest limit unchanged: design-stage package for a
-fictional client, no real SAP, FinSight or network touched; unknowns
-stay open questions with named owners. Next: Day 15 presentation deck
-and submission (Dec 27).
+Day 15 of 15 (Dec 27, 2026): final package ready for submission.
+All nine deliverables D1 to D9 are complete, the Day 14 QA gate passed
+(`docs/QA_Day14_Checklist_v1.md`), and the Day 15 certificate gate was
+re-verified before packaging: D1-D9 present, 14 Draw.io + 14 PNG diagram
+pairs plus Mermaid sequence diagrams, both OpenAPI specs lint-clean
+(Spectral zero errors), both Postman collections and the Grafana
+dashboard JSON parse, 56 counted / 68 documented mappings, 20 ERR
+registry codes, MON-001..012 panels, 20 alert rules, 32 test scenarios,
+0 broken internal Markdown links. The 14-slide defence deck is in
+`presentation/` ([Markdown source](presentation/PRES_IntegrationBridge_Slides_v1.md),
+[HTML](presentation/PRES_IntegrationBridge_Deck_v1.html),
+[PPTX](presentation/PRES_IntegrationBridge_Deck_v1.pptx),
+[PDF](presentation/PRES_IntegrationBridge_Deck_v1.pdf)).
+Honest limit unchanged: design-stage package for a fictional client,
+no real SAP, FinSight or network touched; the test plan is an
+executable plan, not a run result; unknowns stay open questions with
+named owners. Portal submission follows this packaging step; the
+certificate depends on Zetheta scoring.
 See [CHANGELOG.md](CHANGELOG.md) for daily progress.
 
 ## Sources and templates

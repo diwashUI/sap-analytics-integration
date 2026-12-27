@@ -520,3 +520,26 @@ Daily progress log for Project 1B. One entry per project day (Dec 13–27, 2026)
   presentation/ stays empty and untracked until Day 15).
 - No Day 15 work pulled forward: presentation deck and submission
   remain Dec 27.
+
+## Day 15 — Dec 27, 2026: Final Review, Presentation Deck, Submission Package
+
+- Re-verified the certificate gate before packaging: D1-D9 present,
+  README and CHANGELOG complete, 14 Draw.io + 14 PNG diagram pairs,
+  Mermaid sequence diagrams present, both OpenAPI specs parse (12
+  paths each) and Spectral 6.17.1 lint again reports zero errors,
+  both Postman collections and the Grafana dashboard JSON parse
+  (12 panels), 56 counted / 68 documented mappings, 20 ERR registry
+  codes, 32 test scenarios, 0 broken internal Markdown links.
+  No gate failures and no fixes needed.
+- Built the 14-slide defence deck in `presentation/` from one slide
+  source (`generate_deck.py`): Markdown slides, HTML deck, PPTX and
+  PDF. Slides cover architecture, key decisions, API contracts,
+  mappings, error handling, reconciliation, monitoring, testing,
+  deployment, stakeholder communication, risks and open questions.
+  Figures match D1-D9 exactly (4-hour freshness, 12 SRC / 12 DST,
+  56/68 mappings, RFC 47 allocated / 3 reserved / alert at 45,
+  450 Mbps link with 112.5 Mbps budget, RGGBS000 01:00-04:30 IST,
+  about 2.1M transactions per month). No ROI figure claimed.
+- Updated README status to Day 15 final, ready for submission, with
+  the presentation linked. Portal submission is the next step and is
+  not claimed as done here.
